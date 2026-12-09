@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physarum Software — Agent Platforms &amp; Background Coding Agents | Anup Patil</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231D4ED8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='system-ui,-apple-system,sans-serif' font-weight='700' font-size='36'%3EP%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Physarum Software Take-Home — Anup Patil">
+<meta property="og:description" content="Architecture reports and verified TypeScript &amp; Python implementations across ABCA and Agentic Platform.">
+<meta property="og:url" content="https://anupp29.github.io/agent-platforms-takehome/">
+<style>
+:root {
+  --paper: #FFFFFF;
+  --band: #F0F6FF;
+  --ink: #0F172A;
+  --ink2: #1E293B;
+  --mute: #475569;
+  --hair: #CBD5E1;
+  --hair-soft: #E2E8F0;
+  --accent: #1D4ED8;
+  --accent-text: #1E3A8A;
+  --pad-x: clamp(24px, 9.5vw, 112px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 15.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  margin: 0;
+  padding: 56px var(--pad-x) 84px;
+  background: var(--paper);
+  color: var(--ink);
+}
+main { width: 100%; }
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  margin: -56px calc(-1 * var(--pad-x)) 36px;
+  padding: 11px var(--pad-x);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hair-soft);
+}
+.site-nav-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+.site-brand {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.site-brand::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.site-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.site-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+}
+.site-link:hover { color: var(--accent-text); background: var(--band); }
+.site-link.is-active { color: var(--paper); background: var(--accent); font-weight: 600; }
+.site-link-gh {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  border: 1px solid var(--hair);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: #F8FAFC;
+}
+.site-link-gh:hover { border-color: var(--accent); background: var(--band); }
+.hero { border-top: 4px solid var(--accent); padding-top: 26px; }
+.kicker {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 12px;
+}
+h1 {
+  font-size: clamp(32px, 3.8vw, 48px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  margin: 0 0 16px;
+  max-width: 28ch;
+}
+.deck {
+  font-size: 17.5px;
+  line-height: 1.55;
+  color: var(--ink2);
+  margin: 0 0 22px;
+  max-width: 74ch;
+}
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--mute);
+  margin: 0 0 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hair-soft);
+}
+.meta-line span strong { color: var(--ink); font-weight: 600; }
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  padding: 20px 0;
+  margin: 0 0 36px;
+}
+.metric-val {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  margin-bottom: 6px;
+}
+.metric-desc { font-size: 13.5px; line-height: 1.48; color: var(--mute); margin: 0; }
+h2 {
+  font-size: clamp(22px, 2.3vw, 28px);
+  font-weight: 700;
+  color: var(--accent-text);
+  margin: 40px 0 14px;
+  letter-spacing: -0.015em;
+}
+.report-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  margin: 18px 0 36px;
+}
+.report-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1px solid var(--hair);
+  border-top: 3px solid var(--accent);
+  border-radius: 6px;
+  padding: 20px 20px 18px;
+  background: var(--paper);
+}
+.report-card-tag {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+.report-card h3 {
+  font-size: 18px;
+  line-height: 1.3;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+.report-card p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--ink2);
+  margin: 0 0 16px;
+}
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--hair-soft);
+}
+.btn-primary {
+  display: inline-block;
+  background: var(--accent);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 5px;
+}
+.btn-primary:hover { background: var(--accent-text); }
+.btn-ghost {
+  display: inline-block;
+  border: 1px solid var(--hair);
+  color: var(--accent-text);
+  text-decoration: none;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 12px;
+  border-radius: 5px;
+  background: #F8FAFC;
+}
+.btn-ghost:hover { border-color: var(--accent); background: var(--band); }
+code {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.85em;
+  color: var(--accent-text);
+  background: #EFF6FF;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+pre {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  background: #F8FAFC;
+  color: var(--ink);
+  border: 1px solid var(--hair-soft);
+  border-left: 3px solid var(--accent);
+  padding: 14px 16px;
+  margin: 12px 0 24px;
+  overflow-x: auto;
+  max-width: 100%;
+}
+pre code { background: transparent; padding: 0; color: inherit; font-size: inherit; }
+.audit-band {
+  margin-top: 44px;
+  margin-inline: calc(-1 * var(--pad-x));
+  padding: 36px var(--pad-x) 42px;
+  background: var(--band);
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid var(--hair);
+}
+.audit-band h2 { margin-top: 0; }
+.audit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 30px;
+  margin-top: 18px;
+}
+.audit-item { border-top: 1px solid var(--hair); padding-top: 14px; }
+.audit-item h3 { font-size: 15px; color: var(--accent-text); margin: 0 0 8px; }
+.audit-item p { font-size: 13.8px; line-height: 1.55; color: var(--ink2); margin: 0; }
+@media screen and (max-width: 960px) {
+  .report-grid, .audit-grid { grid-template-columns: 1fr; }
+}
+@media screen and (max-width: 860px) {
+  :root { --pad-x: 16px; }
+  body { padding: 20px var(--pad-x) 56px; }
+  .site-nav { position: static; margin: -20px calc(-1 * var(--pad-x)) 24px; padding: 10px var(--pad-x); }
+  .metric-strip { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Assignment Navigation">
+  <div class="site-nav-inner">
+    <a class="site-brand" href="index.html">Physarum Take-Home · Anup Patil</a>
+    <div class="site-links">
+      <a class="site-link is-active" href="index.html" aria-current="page">Overview</a>
+      <a class="site-link" href="update-1.html">Update 1 · Understand</a>
+      <a class="site-link" href="update-2.html">Update 2 · Extend</a>
+      <a class="site-link" href="update-3.html">Update 3 · Judge AI</a>
+      <a class="site-link-gh" href="https://github.com/anupp29/agent-platforms-takehome" target="_blank" rel="noopener noreferrer">GitHub Source ↗</a>
+    </div>
+  </div>
+</nav>
+<main>
+  <header class="hero">
+    <div class="kicker">Physarum Software &middot; Take-Home Submission Portal</div>
+    <h1>Agent Platforms &amp; Background Coding Agents</h1>
+    <p class="deck">
+      Code-verified architecture reports, custom diagrams, schema/API deltas, and standalone verified TypeScript &amp; Python suites across <strong>ABCA</strong> and <strong>Agentic Platform</strong>.
+    </p>
+    <div class="meta-line">
+      <span><strong>Candidate:</strong> Anup Patil</span>
+      <span><strong>Scope:</strong> Part 1 (U1&ndash;U3) &middot; Part 2 (E1 + E5 + P2) &middot; Part 3 (J1 + J2 + Reflection)</span>
+      <span><strong>Code Packs:</strong> <a class="btn-ghost" style="padding:2px 7px;" href="https://github.com/anupp29/agent-platforms-takehome/tree/main/update2_code">update2_code/</a> &amp; <a class="btn-ghost" style="padding:2px 7px;" href="https://github.com/anupp29/agent-platforms-takehome/tree/main/update3_code">update3_code/</a></span>
+    </div>
+    <div class="metric-strip">
+      <div>
+        <div class="metric-val">3 Reports</div>
+        <p class="metric-desc">Interactive GitHub Pages briefs with 8 high-resolution architectural diagrams (click any figure to zoom) and A4 print stylesheets.</p>
+      </div>
+      <div>
+        <div class="metric-val">25 / 25 (+5)</div>
+        <p class="metric-desc">Update 2 unit tests passing across E1, E5 &amp; P2 (<code>11</code> TS + <code>14</code> Py), plus <code>5/5</code> real-ABCA differential parity tests when <code>ABCA_REPO</code> is set.</p>
+      </div>
+      <div>
+        <div class="metric-val">10 / 10</div>
+        <p class="metric-desc">Update 3 tests passing across J1 scanner/race/semantics contracts (<code>3</code> TS) and J2 zero-trust billing tool hardening (<code>7</code> Py).</p>
+      </div>
+    </div>
+  </header>
+
+  <section aria-labelledby="reports-heading">
+    <h2 id="reports-heading">Reports &amp; Code Bundles</h2>
+    <div class="report-grid">
+      <article class="report-card">
+        <div>
+          <div class="report-card-tag">Update 1 &middot; Understand</div>
+          <h3>Platform Architecture &amp; Shared Control Plane (U1, U2, U3)</h3>
+          <p>End-to-end execution traces across ABCA intake/orchestration/sandbox and Agentic Platform FastAPI/Strands/gateways, audited Figure 2 divergences, and multi-fleet sharing design.</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn-primary" href="update-1.html">Read Update 1 &rarr;</a>
+        </div>
+      </article>
+
+      <article class="report-card">
+        <div>
+          <div class="report-card-tag">Update 2 &middot; Extend</div>
+          <h3>DAG Dependencies, HITL Binding &amp; Observability (E1 + E5 + P2)</h3>
+          <p>Generalized <code>OrchestrationTable</code> dependency release &amp; merged-predecessor guard, cross-pod cryptographic action-digest HITL approvals, and fixed OTel trace propagation + safe stubbed replay.</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn-primary" href="update-2.html">Read Update 2 &rarr;</a>
+          <a class="btn-ghost" href="https://github.com/anupp29/agent-platforms-takehome/tree/main/update2_code" target="_blank" rel="noopener noreferrer">update2_code/ &nearr;</a>
+        </div>
+      </article>
+
+      <article class="report-card">
+        <div>
+          <div class="report-card-tag">Update 3 &middot; Judge AI</div>
+          <h3>Critiquing AI Code &amp; Zero-Trust Billing Tool (J1 + J2)</h3>
+          <p>Audits a flawed 1-minute task poller with 3 decisive contract tests, hardens an SSRF/BOLA/secret-leaking MCP tool rewrite, and closes with a 5-line revision reflection.</p>
+        </div>
+        <div class="card-actions">
+          <a class="btn-primary" href="update-3.html">Read Update 3 &rarr;</a>
+          <a class="btn-ghost" href="https://github.com/anupp29/agent-platforms-takehome/tree/main/update3_code" target="_blank" rel="noopener noreferrer">update3_code/ &nearr;</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="verify-heading">
+    <h2 id="verify-heading">Run Verified Suites Locally (Zero Dependencies)</h2>
+    <pre><code># Update 2 Core (11 TypeScript + 14 Python = 25/25 PASS)
+cd update2_code
+node --experimental-strip-types --test e1_dependencies/e1_dependencies.test.ts e5_hitl_approval/e5_hitl.test.ts p2_observability_replay/p2_trace.test.ts
+python3 -m unittest discover -s e1_dependencies -v
+python3 -m unittest discover -s e5_hitl_approval -v
+python3 -m unittest discover -s p2_observability_replay -v
+
+# Optional: 5/5 Differential Tests Against Real ABCA Modules
+ABCA_REPO=/path/to/sample-autonomous-cloud-coding-agents node --experimental-strip-types --test e1_dependencies/e1_vs_real_abca.test.ts
+
+# Update 3 Core (3 TypeScript + 7 Python = 10/10 PASS; Node 20 LTS supports `npx --yes tsx --test`)
+cd ../update3_code
+node --experimental-strip-types --test j1_dependency_review/j1_three_tests.test.ts
+python3 -m unittest discover -s j2_secure_billing_tool -v</code></pre>
+  </section>
+
+  <section class="audit-band" aria-labelledby="findings-heading">
+    <h2 id="findings-heading">Verified Source Findings Across Both Repositories</h2>
+    <div class="audit-grid">
+      <div class="audit-item">
+        <h3>Agentic Chat Figure 2 Divergence</h3>
+        <p><code>agentic_chat_agent.py</code> sends only raw message text without calling Memory or Retrieval gateways, while <code>agentic_chat_controller.py</code> instantiates a pod-wide Strands singleton sharing <code>messages</code> across callers.</p>
+      </div>
+      <div class="audit-item">
+        <h3>Cognito ID Token &amp; Telemetry Wiring</h3>
+        <p><code>CognitoTokenAuthConverter</code> keys off <code>client_id</code> (missing on ID tokens), crashing on <code>auth_result.type</code>; <code>ObservabilityFacade</code> calls <code>setup_tracing()</code> while <code>OpenTelemetryProvider</code> defines <code>_setup_tracing()</code>.</p>
+      </div>
+      <div class="audit-item">
+        <h3>ABCA HITL Concurrency Slot Leak</h3>
+        <p><code>reconcile-concurrency.ts#L40-L48</code> omits <code>AWAITING_APPROVAL</code> from its active-task filter, freeing held concurrency slots on the next 15-minute cron tick; fixed directly in <code>update2_code/e5_hitl_approval/</code>.</p>
+      </div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

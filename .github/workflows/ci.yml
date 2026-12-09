@@ -1,0 +1,46 @@
+name: Verify Update 2 & Update 3 Test Suites
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-suites:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Update 2 TypeScript tests (11 core pass, 5 ABCA_REPO differential skip cleanly)
+        working-directory: update2_code
+        run: |
+          node --experimental-strip-types --test \
+            e1_dependencies/e1_dependencies.test.ts \
+            e5_hitl_approval/e5_hitl.test.ts \
+            p2_observability_replay/p2_trace.test.ts \
+            e1_dependencies/e1_vs_real_abca.test.ts
+
+      - name: Run Update 2 Python tests (14/14 pass)
+        working-directory: update2_code
+        run: |
+          python -m unittest discover -s e1_dependencies -v
+          python -m unittest discover -s e5_hitl_approval -v
+          python -m unittest discover -s p2_observability_replay -v
+
+      - name: Run Update 3 TypeScript & Python tests (10/10 pass)
+        working-directory: update3_code
+        run: |
+          node --experimental-strip-types --test j1_dependency_review/j1_three_tests.test.ts
+          python -m unittest discover -s j2_secure_billing_tool -v

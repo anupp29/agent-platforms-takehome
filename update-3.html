@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Physarum Software — Take-Home Assignment · Update 3: Judging AI Solutions (J1 + J2 + Reflection)</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231D4ED8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='system-ui,-apple-system,sans-serif' font-weight='700' font-size='36'%3EP%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Update 3 — Judging AI Solutions (J1 + J2 &amp; Reflection) | Physarum Take-Home">
+<meta property="og:description" content="Audit of flawed AI dependency &amp; tool code with a hardened zero-trust billing rewrite and 10 passing TS &amp; Python tests.">
+<meta property="og:url" content="https://anupp29.github.io/agent-platforms-takehome/update-3.html">
+
+<style>
+
+/*
+ * Editorial Engineering & Cloud Platform Architecture Brief (Exact Update 1 Theme)
+ * Palette: Crisp Gallery White (#FFFFFF) + Cobalt Blue (#1D4ED8) / Deep Royal Navy (#1E3A8A) + Soft Ice-Blue Band (#F0F6FF)
+ * Fonts: IBM Plex Sans (display & body), IBM Plex Serif italic (pull quote), IBM Plex Mono (code, symbols, headers)
+ */
+:root {
+  --paper: #FFFFFF;
+  --band: #F0F6FF;
+  --ink: #0F172A;
+  --ink2: #1E293B;
+  --mute: #475569;
+  --hair: #CBD5E1;
+  --hair-soft: #E2E8F0;
+  --accent: #1D4ED8;
+  --accent-text: #1E3A8A;
+  --accent-2: #0284C7;
+  --accent-2-text: #0C4A6E;
+  --warn-accent: #B45309;
+  --danger-accent: #B91C1C;
+  --pad-x: clamp(24px, 9.5vw, 112px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 15.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 56px var(--pad-x) 84px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+main { width: 100%; }
+
+.kicker {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 12px;
+}
+
+h1 {
+  font-size: clamp(32px, 3.8vw, 48px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0 0 16px;
+  text-wrap: pretty;
+  max-width: 28ch;
+}
+
+.deck {
+  font-size: 17.5px;
+  line-height: 1.55;
+  color: var(--ink2);
+  margin: 0 0 22px;
+  max-width: 74ch;
+  text-wrap: pretty;
+}
+
+h2 {
+  font-size: clamp(23px, 2.4vw, 30px);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: var(--accent-text);
+  margin: 0 0 14px;
+  text-wrap: pretty;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+h4 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--accent-text);
+  margin: 0 0 10px;
+}
+
+p {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  max-width: 76ch;
+}
+
+.measure { max-width: 76ch; }
+
+code, .file {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.85em;
+  color: var(--accent-text);
+  background: #EFF6FF;
+  padding: 1px 5px;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+
+.file { font-weight: 500; }
+
+pre {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  background: #F8FAFC;
+  color: var(--ink);
+  border: 1px solid var(--hair-soft);
+  border-left: 3px solid var(--accent);
+  padding: 14px 16px;
+  margin: 14px 0 20px;
+  overflow-x: auto;
+}
+
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* Hero & Metadata */
+.hero {
+  border-top: 4px solid var(--accent);
+  padding-top: 26px;
+}
+
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--mute);
+  margin: 0 0 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hair-soft);
+}
+
+.meta-line span strong { color: var(--ink); font-weight: 600; }
+
+.lead-note {
+  border-left: 3px solid var(--accent);
+  padding: 10px 0 10px 18px;
+  margin: 0 0 24px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink2);
+  max-width: 82ch;
+}
+
+.lead-note strong { color: var(--accent-text); }
+
+.rationale-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 36px;
+  margin: 0 0 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+}
+
+.rationale-item h4 {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.rationale-item p {
+  font-size: 13.8px;
+  line-height: 1.52;
+  margin: 0;
+}
+
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  padding: 20px 0;
+  margin: 0 0 24px;
+}
+
+.metric-val {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  margin-bottom: 6px;
+}
+
+.metric-desc {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--mute);
+  margin: 0;
+}
+
+/* Editorial Table of Contents */
+.toc {
+  padding: 16px 0 18px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.toc-title {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 36px;
+}
+
+.toc a {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 3px 0;
+}
+
+.toc a:hover { color: var(--accent); text-decoration: underline; }
+
+.toc a.toc-sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mute);
+  padding-left: 14px;
+  border-left: 2px solid var(--hair-soft);
+  margin-left: 2px;
+}
+
+.toc a.toc-sub:hover { color: var(--accent); border-left-color: var(--accent); }
+
+/* Sections */
+.sec-s {
+  margin-top: 58px;
+  padding-top: 26px;
+  border-top: 2px solid var(--accent);
+}
+
+.sec-kicker {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.sec-sub {
+  margin-top: 34px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hair);
+}
+
+.goal-line {
+  border-left: 3px solid var(--accent);
+  padding: 9px 0 9px 16px;
+  margin: 14px 0 24px;
+  font-size: 14.5px;
+  color: var(--ink2);
+  max-width: 82ch;
+}
+
+.goal-line strong {
+  color: var(--accent-text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-right: 6px;
+}
+
+/* Figures */
+figure {
+  margin: 24px 0 32px;
+  padding: 0;
+  width: 100%;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+figcaption {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+  margin-top: 10px;
+  max-width: 84ch;
+}
+
+/* Lists */
+ul.clean-list {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+ul.clean-list li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 11px;
+  color: var(--ink2);
+  max-width: 82ch;
+}
+
+ul.clean-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+
+/* Code header bar */
+.code-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-bottom: 6px;
+}
+
+.code-badge {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0F766E;
+}
+
+/* Open Tables */
+.table-wrap { width: 100%; margin: 18px 0 14px; overflow: visible; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.52; }
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-text);
+  border-bottom: 2px solid var(--accent);
+  padding: 10px 14px 10px 0;
+  vertical-align: bottom;
+}
+tbody td {
+  padding: 13px 14px 13px 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  color: var(--ink2);
+}
+tbody td:first-child { font-weight: 600; color: var(--ink); }
+
+ol.clean-num {
+  margin: 0 0 18px;
+  padding-left: 22px;
+  color: var(--ink2);
+  max-width: 82ch;
+}
+ol.clean-num li { margin-bottom: 10px; }
+
+/* Pull Quote */
+.pull-quote {
+  margin: 36px 0;
+  padding: 18px 0 18px 24px;
+  border-left: 4px solid var(--accent);
+  max-width: 70ch;
+}
+.pull-quote p {
+  font-family: 'IBM Plex Serif', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(19px, 2.1vw, 24px);
+  line-height: 1.38;
+  color: var(--accent-text);
+  margin: 0;
+  max-width: none;
+}
+
+/* Full-Bleed Audit Band */
+.audit-band {
+  margin-top: 60px;
+  margin-inline: calc(-1 * var(--pad-x));
+  padding: 40px var(--pad-x) 46px;
+  background: var(--band);
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid var(--hair);
+}
+.audit-band h2 { color: var(--accent-text); margin-bottom: 8px; }
+.audit-band .band-intro { font-size: 14.5px; color: var(--mute); margin-bottom: 22px; max-width: 76ch; }
+.audit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 32px;
+}
+.audit-item { border-top: 1px solid var(--hair); padding-top: 14px; }
+.audit-item h3 { font-size: 15px; color: var(--accent-text); margin-bottom: 8px; }
+.audit-item p { font-size: 13.8px; line-height: 1.56; margin: 0; }
+
+@media screen and (max-width: 860px) {
+  .metric-strip, .rationale-grid, .toc-grid, .audit-grid { grid-template-columns: 1fr; }
+  .table-wrap { overflow-x: auto; }
+}
+
+@media print {
+  @page { size: A4; margin: 11mm 9mm; background: var(--paper, #fff); }
+  :root { --pad-x: 3mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 13px; line-height: 1.5; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  * { overflow: visible !important; }
+  .sec-s { margin-top: 26px !important; padding-top: 16px !important; }
+  .sec-sub { margin-top: 18px !important; padding-top: 12px !important; }
+  table { display: table !important; width: 100% !important; font-size: 11.5px; }
+  thead { display: table-header-group; }
+  th, td { overflow-wrap: break-word; padding: 6px 10px 6px 0 !important; }
+  img { max-width: 100% !important; max-height: 145mm; height: auto; }
+  pre { font-size: 10.5px; padding: 10px 12px; }
+  pre, code, .file { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  tr, figure, blockquote, pre, .metric-strip, .rationale-grid, .reflection-box, .audit-item, .audit-band { break-inside: avoid; }
+  h1, h2, h3, h4, .sec-kicker, .code-label, .code-head, .band-intro { break-after: avoid; break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+  pre.code-white { font-size: 10.5px; padding: 10px 12px; }
+  ol.reflection-list li { font-size: 12.2px; line-height: 1.4; }
+}
+
+
+  /* Pure white formatted code blocks & severity badges */
+  pre.code-white {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #1d4ed8;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    font-size: 12.2px;
+    line-height: 1.55;
+    overflow-x: auto;
+    white-space: pre;
+    margin: 12px 0 18px 0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  }
+  pre.code-white code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    border: none;
+    font-size: inherit;
+    font-family: inherit;
+  }
+  .code-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-top: 16px;
+    margin-bottom: 6px;
+  }
+  .code-label .code-badge {
+    display: inline-block;
+    background: #ecfdf5;
+    color: #047857;
+    border: 1px solid #a7f3d0;
+    border-radius: 999px;
+    padding: 2px 10px;
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .sev {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
+  .sev-crit { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  .sev-high { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; }
+  .sev-med  { background: #fefce8; color: #a16207; border: 1px solid #fde047; }
+  .dec-keep { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+  .dec-demote { background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; }
+  .dec-change { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+  ol.reflection-list {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 6px;
+  }
+  ol.reflection-list li {
+    color: #1e293b;
+    line-height: 1.48;
+    font-size: 14px;
+    max-width: none;
+  }
+  .reflection-box {
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #0f172a;
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin: 18px 0 24px;
+  }
+
+
+/* GitHub Pages Cross-Report Navigation, Responsive Polish & Diagram Zoom */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  margin: -56px calc(-1 * var(--pad-x)) 34px;
+  padding: 11px var(--pad-x);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hair-soft);
+}
+.site-nav-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+.site-brand {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.site-brand::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.site-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.site-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.site-link:hover {
+  color: var(--accent-text);
+  background: var(--band);
+}
+.site-link.is-active {
+  color: var(--paper);
+  background: var(--accent);
+  font-weight: 600;
+}
+.site-link-gh {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  border: 1px solid var(--hair);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: #F8FAFC;
+}
+.site-link-gh:hover {
+  border-color: var(--accent);
+  background: var(--band);
+}
+
+.gh-inline-link {
+  color: var(--accent);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.gh-inline-link:hover { color: var(--accent-text); }
+
+figure img {
+  cursor: zoom-in;
+  transition: box-shadow 0.15s ease;
+}
+figure img:hover {
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+}
+.zoom-hint {
+  display: inline-block;
+  margin-top: 6px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.doc-pager {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+.doc-pager-link {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  text-decoration: none;
+  background: var(--paper);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.doc-pager-link:hover {
+  border-color: var(--accent);
+  background: var(--band);
+}
+.doc-pager-link.is-next { text-align: right; }
+.doc-pager-kicker {
+  display: block;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.doc-pager-title {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Fullscreen Diagram Lightbox */
+.zoom-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.94);
+  color: #F8FAFC;
+}
+.zoom-modal.is-open { display: flex; }
+.zoom-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  background: rgba(15, 23, 42, 0.98);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+.zoom-caption {
+  font-size: 13px;
+  color: #E2E8F0;
+  max-width: 72ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zoom-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.zoom-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: #1E293B;
+  color: #F8FAFC;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.zoom-btn:hover { background: var(--accent); border-color: var(--accent); }
+.zoom-stage {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+  cursor: zoom-out;
+}
+.zoom-stage img {
+  max-width: 96vw;
+  height: auto;
+  background: #FFFFFF;
+  border-radius: 4px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  transform-origin: top center;
+  cursor: default;
+}
+
+@media screen and (max-width: 860px) {
+  :root { --pad-x: 16px; }
+  body { padding: 20px var(--pad-x) 56px; }
+  .site-nav {
+    position: static;
+    margin: -20px calc(-1 * var(--pad-x)) 22px;
+    padding: 10px var(--pad-x);
+  }
+  .doc-pager { grid-template-columns: 1fr; }
+  .doc-pager-link.is-next { text-align: left; }
+  .table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  table { min-width: 560px; }
+  pre { font-size: 11.5px; padding: 12px; max-width: 100%; }
+  .audit-band { margin-top: 40px; padding: 28px var(--pad-x) 34px; }
+}
+
+@media print {
+  .site-nav, .doc-pager, .zoom-hint, .zoom-modal { display: none !important; }
+  table { min-width: 0 !important; }
+}
+
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Assignment Navigation">
+  <div class="site-nav-inner">
+    <a class="site-brand" href="index.html">Physarum Take-Home · Anup Patil</a>
+    <div class="site-links">
+      <a class="site-link" href="index.html">Overview</a>
+      <a class="site-link" href="update-1.html">Update 1 · Understand</a>
+      <a class="site-link" href="update-2.html">Update 2 · Extend</a>
+      <a class="site-link is-active" href="update-3.html" aria-current="page">Update 3 · Judge AI</a>
+      <a class="site-link-gh" href="https://github.com/anupp29/agent-platforms-takehome" target="_blank" rel="noopener noreferrer">GitHub Source ↗</a>
+    </div>
+  </div>
+</nav>
+<main>
+
+  <header class="hero">
+    <div class="kicker">Physarum Software &middot; Take-Home Assignment &middot; Update 3</div>
+    <h1>Judging AI-Generated Solutions: J1 + J2 &amp; Reflection</h1>
+    <p class="deck">
+      Code-grounded engineering audit of two confident AI-generated proposals&mdash;a 1-minute task dependency poller (<strong>J1</strong>) and a vulnerable external billing tool (<strong>J2</strong>)&mdash;backed by <strong>10 locally executed TypeScript &amp; Python tests</strong> across <strong>ABCA</strong> and <strong>Agentic Platform</strong>.
+    </p>
+    <div class="meta-line">
+      <span><strong>Scope:</strong> J1 (Required) + J2 (Chosen of J2/J3) + 5-Line Reflection</span>
+      <span><strong>Code Bundle:</strong> <a class="gh-inline-link" href="https://github.com/anupp29/agent-platforms-takehome/tree/main/update3_code" target="_blank" rel="noopener noreferrer">update3_code/</a> (TS + Python)</span>
+      <span><strong>Verified Locally:</strong> 3/3 TS + 7/7 Py Pass (10/10)</span>
+    </div>
+
+    <div class="lead-note">
+      <strong>Selection &amp; Verification Standard:</strong> Strictly answers required <code>J1</code> plus <code>J2</code> (chosen from <code>J2/J3</code>) and a 5-line reflection. Selecting <code>J2</code> exercises zero-trust tool gateway design across ABCA (<code>cdk/src/constructs/tool-gateway.ts</code>, <code>agent/src/output_scanner.py</code>) and Agentic Platform (<code>caller_identity.py</code>, <code>request_context.py</code>), pairing every identified flaw with a runnable rewrite in <code>update3_code/</code> verified on Node 22 (<code>--experimental-strip-types</code>, with Node 20 LTS <code>npx --yes tsx --test</code> fallback) and Python 3.10+ stdlib.
+    </div>
+
+    <div class="lead-note">
+      <strong>In five lines.</strong><br>
+      <strong>J1:</strong> the AI answer (scan every minute) gets scale, double starts and &ldquo;COMPLETED means done&rdquo; wrong. ABCA already handles these with stream-driven release, a claim-first lock and a success rule based on <code>build_passed</code>. Keep <code>depends_on</code> and a slow sweep as a backstop.<br>
+      <strong>J1 tests:</strong> a full scan versus an indexed read (5,002 items versus 1), two overlapping triggers starting B once, and failed, cyclic and unmerged-PR cases.<br>
+      <strong>J2:</strong> six problems: model-built URL (SSRF), shared admin key in <code>.env</code>, token in the task record, logged headers, no tenant check (BOLA), unscrubbed response.<br>
+      <strong>J2 fix:</strong> URL and credentials from server config, identity from server context, read-only vaulted credential, allowlisted logging, tenant check, size and redirect limits.<br>
+      <strong>Limits:</strong> tests use in-memory fakes, not ABCA&rsquo;s code or a live billing API. DNS rebinding of an allowlisted host is not handled in the tool and belongs at the network layer. J2 is answered on its own; I did not take E6 or E2.
+    </div>
+
+    <div class="metric-strip">
+      <div>
+        <div class="metric-val">3 / 3 TS</div>
+        <p class="metric-desc">J1 decisive tests proving O(K) indexed reads, atomic single-launch, and acceptance semantics.</p>
+      </div>
+      <div>
+        <div class="metric-val">6 Flaws</div>
+        <p class="metric-desc">Critical and high security defects audited and closed in the J2 zero-trust billing tool rewrite.</p>
+      </div>
+      <div>
+        <div class="metric-val">7 / 7 Py</div>
+        <p class="metric-desc">J2 tests covering SSRF, repo <code>.env</code> keys, DB tokens, header logs, BOLA, redirects and size limits, and config validation.</p>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Table of Contents">
+      <div class="toc-title">Contents</div>
+      <div class="toc-grid">
+        <div>
+          <a href="#j1">J1 &mdash; Judging the AI Dependency Solution (Required)</a>
+          <a href="#j1-risks" class="toc-sub">Scale, race, COMPLETED semantics, 3 tests &amp; keep/change</a>
+          <a href="#j2">J2 &mdash; Security Audit &amp; Zero-Trust Rewrite (Chosen of J2/J3)</a>
+          <a href="#j2-flaws" class="toc-sub">6 flaws, severity ratings, access/data scope &amp; secure rewrite</a>
+        </div>
+        <div>
+          <a href="#ledger">Verified Code &amp; Test Ledger (10/10 Passing)</a>
+          <a href="#ledger" class="toc-sub">Exact update3_code/ files &amp; reproducible test commands</a>
+          <a href="#reflection">Reflection (5 Lines) &amp; Human Audit Log</a>
+          <a href="#verified" class="toc-sub">What I Verified Myself (Update 3 Audit Log)</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== J1 ==================== -->
+  <section class="sec-s" id="j1">
+    <div class="sec-kicker">J1 &middot; Required Review &middot; Task Dependency Orchestration (ABCA)</div>
+    <h2>Judging the AI Solution for E1 (Dependencies)</h2>
+    <div class="goal-line">
+      <strong>AI Proposal Under Review:</strong> <em>&ldquo;Add a <code>depends_on</code> list to each task. Run a scheduled function every minute that scans all tasks and starts any whose dependencies are <code>COMPLETED</code>.&rdquo;</em>
+    </div>
+
+    <figure>
+      <img src="assets/diagrams/u3_fig1.png" alt="J1 Architectural Contrast: Naive 1-Minute Full-Table Scan vs. Event-Driven Atomic DAG Release" />
+      <figcaption><strong>Figure 1 &mdash; J1 Architectural Contrast:</strong> Why a 60-second full-table scan burns RCUs at scale, double-starts tasks under overlapping ticks, and misinterprets raw <code>TaskStatus.COMPLETED</code> as accepted code, versus ABCA&rsquo;s indexed event-driven claim-first release.<span class="zoom-hint">Click diagram to inspect full-size &middot; Esc to close</span></figcaption>
+    </figure>
+
+    <h3 id="j1-risks">1. What Is Right vs. What Is Risky</h3>
+    <div class="rationale-grid">
+      <div class="rationale-item">
+        <h4>What the AI Got Right</h4>
+        <p>Modeling dependencies declaratively as a <code>depends_on: string[]</code> list on task intake is clean and intuitive. Separating waiting tasks from active execution&mdash;and keeping a periodic sweeper strictly as a low-frequency recovery backstop&mdash;fits durable cloud orchestration.</p>
+      </div>
+      <div class="rationale-item">
+        <h4>Why Shipping It As-Written Fails in Production</h4>
+        <p>Four compounding systems bugs sit under that one-sentence answer: unbounded <code>O(N)</code> DynamoDB scans, overlapping-tick double-starts, conflating sandbox exit (<code>COMPLETED</code>) with accepted code, and silent infinite deadlocks on failed predecessors or cycles.</p>
+      </div>
+    </div>
+
+    <ul class="clean-list">
+      <li><strong>Scale &amp; RCU Exhaustion (Full-Table Scan Every 60s):</strong> Scanning all rows in <code>TaskTable</code> every minute is <code>O(N)</code> across every 90-day historical task ever created&mdash;not just waiting tasks. At 100k historical rows (~400 MB), a 1-minute <code>ScanCommand</code> burns thousands of RCUs/min, triggers hot-partition throttling, hits Lambda pagination latency, and adds up to 60s of artificial delay between stacked tasks.</li>
+      <li><strong>Two Scans Starting the Same Task (Double-Start Race):</strong> EventBridge Scheduler is at-least-once, and once a scan exceeds 60 seconds, Scan <em>N</em> and Scan <em>N+1</em> overlap. Without an atomic conditional transition (<code>blocked|ready &rarr; releasing</code>) and a deterministic <code>Idempotency-Key</code>, both scans see <code>depends_on == COMPLETED</code> and launch two parallel sandboxes, double-charging Bedrock tokens, leaking concurrency slots, and opening duplicate PRs.</li>
+      <li><strong>What <code>COMPLETED</code> Actually Means in ABCA:</strong> In ABCA, <code>TaskStatus.COMPLETED</code> proves sandbox execution finished without proving the PR was accepted: although <code>_apply_delivery_gate()</code> (<span class="file">agent/src/pipeline.py</span>) fails <code>create</code>-strategy coding tasks missing a <code>pr_url</code>, coding runs still exit as <code>COMPLETED</code> while the PR is <code>open</code> (<span class="file">cdk/src/handlers/sweep-pr-outcomes.ts</span>)&mdash;before CI checks are green or a human merges it. Furthermore, <code>build_passed</code> can still be <code>false</code> under pre-existing <code>regression_only</code> failures or inert build gates, and <code>needs_input</code>, read-only, or repo-less workflows complete without creating a new PR. Starting Task B on <code>main</code> before Task A merges drops Task A&rsquo;s schema migration entirely.</li>
+      <li><strong>Silent Deadlocks &amp; Missing Cycle Rejection:</strong> If Task A finishes <code>FAILED</code>, <code>CANCELLED</code>, or its PR is closed unmerged, Task B waits forever with no failure cascade. Without admission-time topological cycle validation (Kahn&rsquo;s algorithm), a cyclic submission (<code>A &harr; B</code>) permanently strands both tasks.</li>
+    </ul>
+
+    <div class="sec-sub">
+      <h3 id="j1-tests">2. The Three Decisive Tests Required Before Trusting It</h3>
+      <p>Before approving any dependency scheduler for production, I require these three executable tests&mdash;each first reproducing the exact failure on <code>runFlawedMinuteScanner()</code> and then proving <code>onParentEventHardened()</code> passes using <code>InstrumentedTaskStore</code> in <span class="file">update3_code/j1_dependency_review/j1_three_tests.test.ts</span> (<strong>3/3 passing</strong>):</p>
+
+      <ol class="clean-num">
+      <li><strong>Test 1 &mdash; Scale &amp; Index Discipline (<code>5,000+</code> historical rows):</strong> Seeds 5,000 completed historical tasks alongside <code>TASK_A &rarr; TASK_B</code>. Proves the naive scanner issues <code>scanTableCalls == 1</code> and reads <code>5,002</code> items, then enforces <code>scanTableCalls == 0</code> and <code>itemsExamined == 1</code> (<code>O(dependents)</code> indexed lookup) on the hardened engine.</li>
+      <li><strong>Test 2 &mdash; Concurrency &amp; Double-Start Race:</strong> Runs two overlapping triggers via <code>Promise.all()</code> with an interleaved yield before state write. Proves the naive scanner launches <code>TASK_B</code> <strong>twice</strong> (<code>launches.length == 2</code>), then proves claim-first atomic locking + deterministic <code>idempotency_key</code> (<code>adhoc#TASK_A#TASK_B</code>) launches <code>TASK_B</code> <strong>exactly once</strong>.</li>
+      <li><strong>Test 3 &mdash; <code>COMPLETED</code> Semantics, Branch Stacking, Failure Cascade &amp; Cycle Guard:</strong> Proves the naive scanner prematurely starts <code>TASK_B</code> off <code>main</code> on an open unmerged PR; then verifies the hardened engine holds <code>checks_green</code> until CI passes (stacking on <code>bgagent/TASK_A/add-col</code> + <code>sha_col_001</code>), holds <code>merged</code> on open PRs, cascades closed-unmerged PRs to terminal <code>CANCELLED</code>/<code>skipped</code>, and rejects mutual cycles (<code>A &harr; B</code>) synchronously via <code>hasDependencyCycle()</code>.</li>
+    </ol>
+
+    <div class="code-label">
+      <span>Verified Excerpt &mdash; <code>update3_code/j1_dependency_review/j1_three_tests.test.ts</code></span>
+      <span class="code-badge">3 / 3 TS Tests Pass</span>
+    </div>
+<pre class="code-white"><code>// Test 1: Scale &amp; Index Discipline (5,000+ historical tasks must NOT trigger full-table scans)
+await runFlawedMinuteScanner(naiveStore, 'minute_scan_tick');
+assert.equal(naiveStore.scanTableCalls, 1);       // Naive AI runs ScanCommand every minute
+assert.equal(naiveStore.itemsExamined, 5_002);    // Reads every unrelated 90-day task
+
+const res = await onParentEventHardened(hardenedStore, 'TASK_A');
+assert.deepEqual(res.released, ['TASK_B']);
+assert.equal(hardenedStore.scanTableCalls, 0);    // Zero full-table scans
+assert.equal(hardenedStore.itemsExamined, 1);     // O(dependents) indexed lookup only
+
+// Test 2: Concurrency &amp; Double-Start Race (overlapping triggers start Task B at most once)
+await Promise.all([
+  onParentEventHardened(hardenedStore, 'TASK_A', true),
+  onParentEventHardened(hardenedStore, 'TASK_A', true),
+]);
+assert.equal(hardenedStore.launches.length, 1);
+assert.equal(hardenedStore.tasks.get('TASK_B')!.idempotency_key, 'adhoc#TASK_A#TASK_B');
+
+// Test 3: COMPLETED Semantics, Branch Pinning, Failure Cascade &amp; Cycle Guard
+const whileOpen = await onParentEventHardened(mergeStore, 'TASK_A');
+assert.deepEqual(whileOpen.stillBlocked, ['TASK_B']); // PR open is NOT merged
+mergeA.pr_state = 'closed';
+const whenClosedUnmerged = await onParentEventHardened(mergeStore, 'TASK_A');
+assert.deepEqual(whenClosedUnmerged.skipped, ['TASK_B']);
+assert.equal(mergeStore.tasks.get('TASK_B')!.status, 'CANCELLED');
+assert.equal(hasDependencyCycle([{ id: 'A', depends_on: ['B'] }, { id: 'B', depends_on: ['A'] }]), true);</code></pre>
+    </div>
+
+    <div class="sec-sub">
+      <h3 id="j1-keep">3. What to Keep vs. What to Change</h3>
+      <div class="table-wrap">
+        <table>
+      <thead>
+        <tr>
+          <th style="width: 14%;">Decision</th>
+          <th style="width: 24%;">Component</th>
+          <th>Concrete Architectural Action (ABCA Grounded)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="sev dec-keep">KEEP</span></td>
+          <td>Declarative <code>depends_on[]</code></td>
+          <td>Preserve the clean client-facing dependency list on intake; pair it with explicit <code>release_on: pr_opened | checks_green | merged</code> and synchronous Kahn cycle rejection at admission.</td>
+        </tr>
+        <tr>
+          <td><span class="sev dec-demote">KEEP (DEMOTE)</span></td>
+          <td>Periodic Sweeper</td>
+          <td>Demote from primary 1-minute trigger to a 15-minute stranded-release backstop (mirroring <code>reconcile-stranded-tasks.ts</code>) querying only a sparse index of stuck <code>releasing</code> rows.</td>
+        </tr>
+        <tr>
+          <td><span class="sev dec-change">CHANGE</span></td>
+          <td>Full-Table Scan &rarr; Event-Driven</td>
+          <td>Trigger release from <code>TaskTable</code> DynamoDB Streams (<code>orchestration-reconciler.ts</code>) and GitHub <code>check_suite</code> / <code>pull_request</code> webhooks via <code>O(K)</code> GSI lookups on <code>OrchestrationTable</code> (<code>ChildTaskIndex</code> / <code>ChildBranchIndex</code>).</td>
+        </tr>
+        <tr>
+          <td><span class="sev dec-change">CHANGE</span></td>
+          <td>Non-Atomic Start &rarr; Claim-First CAS</td>
+          <td>Pre-allocate waiting tasks in slot-free <code>TaskStatus.BLOCKED</code> (<code>cdk/src/constructs/task-status.ts</code>); atomically claim <code>blocked|ready &rarr; releasing</code> before calling <code>createTaskCore</code> with a deterministic <code>Idempotency-Key</code>. ABCA already does this in <code>orchestration-release.ts</code>, so the AI answer is being brought up to existing practice, not past it.</td>
+        </tr>
+        <tr>
+          <td><span class="sev dec-change">CHANGE</span></td>
+          <td>Raw <code>COMPLETED</code> &rarr; Acceptance Gate</td>
+          <td>Gate unblocking on <code>build_passed !== false</code> plus the explicit <code>release_on</code> predicate; pin <code>base_branch</code> + <code>expected_base_sha</code> for stacked runs; cascade failures, cancellations, and closed-unmerged PRs to terminal <code>skipped</code>/<code>CANCELLED</code>.</td>
+        </tr>
+      </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== J2 ==================== -->
+  <section class="sec-s" id="j2">
+    <div class="sec-kicker">J2 &middot; Chosen From J2/J3 &middot; Zero-Trust MCP Tool Hardening</div>
+    <h2>Security Audit &amp; Zero-Trust Rewrite of the AI Tool</h2>
+    <div class="goal-line">
+      <strong>AI Proposal Under Review:</strong> <em>&ldquo;The tool writes code that builds the API URL from a value the model passes in, uses a shared admin key from a <code>.env</code> file in the repository, stores the user&rsquo;s token in the task record, and logs request headers when a call fails.&rdquo;</em>
+    </div>
+
+    <figure>
+      <img src="assets/diagrams/u3_fig2.png" alt="J2 Security Boundary Architecture: 6 Critical/High Flaws vs. Zero-Trust Tool Gateway Rewrite" />
+      <figcaption><strong>Figure 2 &mdash; J2 Security Boundary Architecture:</strong> Closing all 6 audited defects (SSRF, committed <code>.env</code> admin key, task-table token persistence, raw header logging, cross-tenant BOLA, and unscrubbed JSON) behind strict origin pinning (<code>^inv_[A-Za-z0-9]{8,32}$</code>), server-derived <code>CallerContext</code>, vaulted read-only credentials, and allowlisted telemetry.<span class="zoom-hint">Click diagram to inspect full-size &middot; Esc to close</span></figcaption>
+    </figure>
+
+    <h3 id="j2-flaws">1. Every Problem Identified &amp; Severity Rating</h3>
+    <div class="table-wrap">
+      <table>
+      <thead>
+        <tr>
+          <th style="width: 24%;">Vulnerability</th>
+          <th style="width: 12%;">Severity</th>
+          <th style="width: 34%;">Exploit Path &amp; Real-World Blast Radius</th>
+          <th style="width: 30%;">Required Fix</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Model-Constructed API URL (SSRF &amp; Path Injection)</strong></td>
+          <td><span class="sev sev-crit">CRITICAL</span></td>
+          <td>Prompt injection tricks the LLM into passing <code>http://169.254.169.254/latest/meta-data/</code>, internal VPC services, or <code>../admin/refund</code>&mdash;stealing EKS/Lambda IAM credentials or mutating unintended endpoints.</td>
+          <td>Pin static HTTPS <code>base_url</code> in validated server config; reject unexpected model kwargs; allow only <code>^inv_[A-Za-z0-9]{8,32}$</code>; enforce <code>allow_redirects=False</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>2. Shared Admin Key in Repo <code>.env</code></strong></td>
+          <td><span class="sev sev-crit">CRITICAL</span></td>
+          <td>Permanent git history exposure to every developer, CI runner, and coding-agent sandbox. Because it is a shared admin key, one leak compromises every tenant and destroys per-user attribution.</td>
+          <td>Purge from git &amp; rotate immediately. Fetch a least-privilege read-only credential at runtime from AWS Secrets Manager (explicitly rejecting repo <code>.env</code> and admin/write scopes) or sign with IAM SigV4.</td>
+        </tr>
+        <tr>
+          <td><strong>3. User Token Stored in Task Record</strong></td>
+          <td><span class="sev sev-crit">CRITICAL</span></td>
+          <td><code>TaskTable</code> is read by dashboards, reconcilers, analytics exports, and backups. Persisting bearer JWTs turns any read-only DB viewer or export into live user impersonation across services.</td>
+          <td>Never persist credentials in DynamoDB/Postgres. Enforce <code>sanitize_task_record_write()</code> blocking token fields/values; store only <code>{user_id, tenant_id}</code> and bind auth transiently via request <code>ContextVar</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>4. Raw Request Headers Logged on Failure</strong></td>
+          <td><span class="sev sev-high">HIGH</span></td>
+          <td>Fires on every 4xx/5xx&mdash;an attacker can intentionally trigger a 404/500 to dump <code>Authorization</code>, <code>X-Service-Credential</code>, and <code>Cookie</code> headers straight into CloudWatch, SIEMs, and replay logs.</td>
+          <td>Replace fragile header denylisting with strict <code>_SAFE_LOG_HEADER_ALLOWLIST</code> enforcement in <code>RedactingAuditLogger</code>&mdash;catching bypass headers like <code>X-Service-Credential</code> (proven in <code>test_4_failure_logs_never_leak_headers_or_tokens</code>)&mdash;logging only <code>http_status</code>, <code>error_code</code>, and <code>correlation_id</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>5. Missing Object-Level AuthZ (BOLA / IDOR)</strong></td>
+          <td><span class="sev sev-crit">CRITICAL</span></td>
+          <td>Combining a shared admin key with a model-supplied ID lets User A ask for Tenant B&rsquo;s invoice&mdash;the upstream API sees an admin key and returns the cross-tenant record unchecked.</td>
+          <td>Verify server-derived <code>CallerContext</code> scopes (<code>invoices:read</code>) and enforce <code>raw["tenant_id"] == caller.tenant_id</code> fail-closed before returning any field.</td>
+        </tr>
+        <tr>
+          <td><strong>6. Unscrubbed / Over-Broad Payload to LLM</strong></td>
+          <td><span class="sev sev-med">MED-HIGH</span></td>
+          <td>Returning raw upstream JSON leaks internal payment tokens, PII notes, or admin metadata into the LLM context window and trajectory logs, amplifying indirect prompt injection and oversized-payload DoS.</td>
+          <td>Enforce <code>max_response_bytes</code>, project a minimal read-only field subset (<code>invoice_id</code>, <code>tenant_id</code>, <code>amount_cents</code>, <code>currency</code>, <code>status</code>, <code>issued_at</code>), and scrub secrets mirroring <code>agent/src/output_scanner.py</code>.</td>
+        </tr>
+      </tbody>
+      </table>
+    </div>
+
+    <div class="sec-sub">
+      <h3>2. How Access &amp; Data Scope Should Be Handled Instead</h3>
+      <ul class="clean-list">
+        <li><strong>Control-Plane Identity Never Enters the Prompt:</strong> Mirroring Agentic Platform&rsquo;s <span class="file">src/agentic_platform/core/context/request_context.py</span> and <span class="file">caller_identity.py</span>, API Gateway / FastAPI middleware verifies the Cognito JWT once at ingress and binds <code>CallerContext(user_id, tenant_id, scopes)</code> to a request-scoped <code>ContextVar</code>. The tool reads identity exclusively from server context and fails closed with <code>403</code> if absent or missing <code>invoices:read</code>.</li>
+        <li><strong>Gateway-Brokered Least-Privilege Credentials:</strong> Mirroring ABCA&rsquo;s <span class="file">cdk/src/constructs/tool-gateway.ts</span> (AgentCore Gateway with inbound <code>AWS_IAM</code> SigV4 and outbound <code>GATEWAY_IAM_ROLE</code>&mdash;holding no vaulted third-party credential inside the gateway construct itself), isolate external SaaS and billing calls behind a dedicated MCP tool gateway. Downstream SaaS and billing secrets live exclusively in AWS Secrets Manager (<code>SecretsManagerProvider</code>, paired with ABCA&rsquo;s Token Vault pattern such as <span class="file">cdk/src/handlers/shared/linear-vault-token.ts</span>) for least-privilege read-only credentials with mandatory server-side tenant filtering, or RFC 8693 OAuth On-Behalf-Of (OBO) 60-second single-audience tokens, while async background tasks mint short-lived task-scoped workload credentials at execution time instead of storing user login tokens.</li>
+        <li><strong>Defense-in-Depth Input, Transport &amp; Telemetry Contracts:</strong> Treat every model parameter as untrusted input&mdash;reject extra control kwargs (<code>base_url</code>, <code>headers</code>, <code>tenant_id</code>), validate <code>^inv_[A-Za-z0-9]{8,32}$</code>, assemble constant HTTPS <code>GET</code> URLs with <code>allow_redirects=False</code> and explicit <code>timeout_s</code> / <code>max_response_bytes</code>, apply <code>_SAFE_LOG_HEADER_ALLOWLIST</code> on every error path, and project only safe read-only fields back to the LLM.</li>
+      </ul>
+    </div>
+
+    <div class="code-label">
+      <span>Verified Excerpt &mdash; <code>update3_code/j2_secure_billing_tool/billing_tool_secure.py</code></span>
+      <span class="code-badge">7 / 7 Py Tests Pass</span>
+    </div>
+<pre class="code-white"><code>_INVOICE_ID_RE = re.compile(r"^inv_[A-Za-z0-9]{8,32}$")
+
+def get_invoice(self, *, invoice_id: str, caller: CallerContext, correlation_id: str, **model_extra_args: Any) -&gt; dict[str, Any]:
+    if model_extra_args:                                     # 1. Block model-supplied base_url / header / tenant overrides
+        raise SsrfBlockedError(400, "UNEXPECTED_TOOL_PARAMETERS", f"Rejected: {sorted(model_extra_args)}")
+    if not caller.user_id or not caller.tenant_id:           # 2. Server-derived ContextVar auth (fail-closed)
+        raise TenantAuthorizationError(403, "UNAUTHENTICATED", "Verified caller identity required")
+    if "invoices:read" not in caller.scopes:
+        raise TenantAuthorizationError(403, "MISSING_SCOPE", "Caller lacks invoices:read scope")
+
+    safe_id = validate_invoice_id(invoice_id)                # 3. Strict ^inv_[A-Za-z0-9]{8,32}$ + static HTTPS origin
+    target_url = f"{self._config.base_url.rstrip('/')}/v1/invoices/{safe_id}"
+    service_token = self._secrets.get_read_only_service_token(self._secret_arn)  # Vaulted RO token; rejects repo .env
+
+    resp = self._transport("GET", target_url, req_headers, self._config.timeout_s, self._config.allow_redirects)
+    if 300 &lt;= resp.status_code &lt; 400:                        # 4. Fail closed on 3xx redirects &amp; oversized payloads
+        raise SsrfBlockedError(403, "REDIRECT_BLOCKED", "HTTP redirects are forbidden on internal billing calls")
+    if len(resp.body) &gt; self._config.max_response_bytes:
+        raise UpstreamToolError(502, "RESPONSE_TOO_LARGE", "Billing response exceeds max_response_bytes")
+
+    raw = json.loads(resp.body.decode("utf-8"))
+    if raw.get("tenant_id") != caller.tenant_id:             # 5. Server-side anti-BOLA / tenant isolation check
+        raise TenantAuthorizationError(403, "TENANT_FORBIDDEN", "Invoice does not belong to caller tenant")
+
+    return {k: raw[k] for k in ("invoice_id", "tenant_id", "amount_cents", "currency", "status", "issued_at")}</code></pre>
+  </section>
+
+  <!-- ==================== VERIFIED TEST LEDGER ==================== -->
+  <section class="sec-s" id="ledger">
+    <div class="sec-kicker">Verified Tests &middot; update3_code/</div>
+    <h2>Summary of Implemented Code &amp; Local Test Results (10/10 Passing)</h2>
+    <div class="table-wrap">
+      <table>
+      <thead>
+        <tr>
+          <th style="width: 15%;">Suite</th>
+          <th style="width: 30%;">Files (<code>update3_code/</code>)</th>
+          <th style="width: 13%;">Result</th>
+          <th>Assertions Exercised Locally</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>J1 TypeScript</strong></td>
+          <td><code>j1_dependency_review/dependency_contract.ts</code>, <code>j1_three_tests.test.ts</code></td>
+          <td><span class="sev dec-keep">3 / 3 PASS</span></td>
+          <td>Reproduces naive <code>ScanCommand</code> (5,002 reads) vs. hardened <code>0</code> scans / <code>1</code> indexed read; proves overlapping-tick double-start vs. atomic claim-first single launch; enforces <code>checks_green</code> / <code>merged</code> / closed-unmerged <code>CANCELLED</code> cascade, branch+SHA pinning, and cycle rejection.</td>
+        </tr>
+        <tr>
+          <td><strong>J2 Python</strong></td>
+          <td><code>j2_secure_billing_tool/billing_tool_secure.py</code>, <code>test_j2_security.py</code></td>
+          <td><span class="sev dec-keep">7 / 7 PASS</span></td>
+          <td>Blocks IMDS SSRF, <code>../</code> traversal, and model <code>base_url</code> overrides; rejects repo <code>.env</code> and admin/write scopes; blocks token persistence in <code>TaskTable</code>; proves zero secret header leaks on HTTP 500; blocks cross-tenant BOLA and projects minimal fields; fails closed on 302 redirects and oversized payloads.</td>
+        </tr>
+      </tbody>
+      </table>
+    </div>
+
+    <div class="code-label">
+      <span>Reproducible Local Verification Commands (from inside <code>update3_code/</code>)</span>
+      <span class="code-badge">Zero External Dependencies</span>
+    </div>
+<pre class="code-white"><code># Node 22.6+ / 24 (native type stripping, matching ABCA engines.node):
+node --experimental-strip-types --test j1_dependency_review/j1_three_tests.test.ts
+
+# Node 20 LTS fallback:
+npx --yes tsx --test j1_dependency_review/j1_three_tests.test.ts
+
+# Python 3.10+ stdlib (Windows / macOS &amp; Linux):
+python -m unittest discover -s j2_secure_billing_tool -v
+python3 -m unittest discover -s j2_secure_billing_tool -v</code></pre>
+  </section>
+
+  <!-- ==================== REFLECTION ==================== -->
+  <section class="sec-s" id="reflection">
+    <div class="sec-kicker">Final Reflection &middot; Strictly 5 Lines</div>
+    <h2>Reflection: What Changed an Earlier Answer</h2>
+    <div class="reflection-box">
+      <ol class="reflection-list">
+        <li>U1: ensure_pr adopts an existing PR first, not always opens one.</li>
+        <li>U1: session scoping fails closed only when AGENT_SESSION_ROLE_ARN is set.</li>
+        <li>E1: claim-first release already exists in ABCA; I had called it new.</li>
+        <li>E1: base guard falls back to main only if the predecessor merged.</li>
+        <li>U3: I would put per-workload keys and identity before shared gateways.</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ==================== AUDIT LOG ==================== -->
+  <section class="audit-band" id="verified">
+    <div class="sec-kicker">Human Audit Note</div>
+    <h2>What I Verified Myself (Update 3 Audit Log)</h2>
+    <p class="band-intro">Direct repository verification, adversarial test execution, and cross-artifact consistency checks completed before finalizing Update 3.</p>
+    <div class="audit-grid">
+      <div class="audit-item">
+        <h3>AI draft said COMPLETED means no PR was opened; the code says otherwise</h3>
+        <p>A competing AI draft claimed <code>TaskStatus.COMPLETED</code> only means the sandbox exited. <span class="file">agent/src/pipeline.py</span> <code>_apply_delivery_gate()</code> fails <code>create</code>-strategy coding tasks that have no <code>pr_url</code>, and <span class="file">sweep-pr-outcomes.ts</span> shows coding tasks reach <code>COMPLETED</code> while the PR is still open, before CI is green or anyone merges. J1 now says exactly that.</p>
+      </div>
+      <div class="audit-item">
+        <h3>AI draft put RELEASING in the task status enum</h3>
+        <p><code>releasing</code> is an <code>OrchestrationTable.child_status</code> value (<span class="file">orchestration-store.ts</span>), not a member of <span class="file">cdk/src/constructs/task-status.ts</span>. My J1 contract keeps it on the orchestration row. The same draft also had no base-branch or SHA handling at all, which is the point of &ldquo;start B from A&rdquo;; mine pins <code>base_branch</code> and <code>expected_base_sha</code>.</p>
+      </div>
+      <div class="audit-item">
+        <h3>AI draft of the J2 tool: URL check and tests that proved nothing</h3>
+        <p>The draft&rsquo;s base-URL check accepted any <code>https</code> host, including <code>https://trusted.com@evil.com</code>, and its &ldquo;token at rest&rdquo; test asserted on a hard-coded dict. Mine uses <code>ValidatedBillingConfig</code> with a host allowlist and userinfo/query/fragment rejection, and <code>sanitize_task_record_write</code> rejects token fields and JWT/Bearer values. In this review I added <code>test_7</code> for the config checks, which had no direct test.</p>
+      </div>
+      <div class="audit-item">
+        <h3>What the tests do and do not prove</h3>
+        <p>Re-ran everything: 3 TS + 7 Py pass (Node 22, Python 3.12). Both suites run against in-memory fakes of DynamoDB and the billing API. They show the failure modes and that the redesign avoids them; they do not exercise ABCA&rsquo;s code (see the optional differential tests in Update 2) or a live service. Not covered: DNS rebinding of an allowlisted hostname, which needs an egress control outside the tool.</p>
+      </div>
+      <div class="audit-item">
+        <h3>Identity seams read in source</h3>
+        <p>Confirmed <span class="file">core/context/request_context.py</span> and <span class="file">caller_identity.py</span> bind caller identity from the verified token through a <code>ContextVar</code>, so the tool takes identity from server context and never from model-supplied arguments. Checked <span class="file">tool-gateway.ts</span> (<code>AWS_IAM</code> inbound, <code>GATEWAY_IAM_ROLE</code> outbound, no vaulted third-party secret in the construct) and <span class="file">output_scanner.py#L168</span> (<code>5,000,000</code> char scan cap).</p>
+      </div>
+    </div>
+  </section>
+
+
+<nav class="doc-pager" aria-label="Report Sequence">
+  <a class="doc-pager-link" href="update-2.html">
+    <span class="doc-pager-kicker">&larr; Update 2 · Extend</span>
+    <span class="doc-pager-title">E1 Dependencies + E5 HITL + P2 Replay</span>
+  </a>
+  <a class="doc-pager-link is-next" href="index.html">
+    <span class="doc-pager-kicker">Home Portal &rarr;</span>
+    <span class="doc-pager-title">All Reports, Source Code &amp; CI Verification</span>
+  </a>
+</nav>
+</main>
+
+<div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-labelledby="zoomCaption">
+  <div class="zoom-toolbar">
+    <div class="zoom-caption" id="zoomCaption">Architecture Diagram</div>
+    <div class="zoom-actions">
+      <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Zoom out">-</button>
+      <button type="button" class="zoom-btn" id="zoomResetBtn">100%</button>
+      <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
+      <button type="button" class="zoom-btn" id="zoomCloseBtn">Close (Esc)</button>
+    </div>
+  </div>
+  <div class="zoom-stage" id="zoomStage">
+    <img id="zoomImg" alt="">
+  </div>
+</div>
+<script>
+(function () {
+  var modal = document.getElementById('zoomModal');
+  var zoomImg = document.getElementById('zoomImg');
+  var caption = document.getElementById('zoomCaption');
+  var stage = document.getElementById('zoomStage');
+  var scale = 1;
+  var opener = null;
+
+  function applyScale() {
+    zoomImg.style.width = scale === 1 ? '' : Math.round(scale * 100) + '%';
+    zoomImg.style.maxWidth = scale === 1 ? '96vw' : 'none';
+    document.getElementById('zoomResetBtn').textContent = Math.round(scale * 100) + '%';
+  }
+
+  function closeModal() {
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+    zoomImg.removeAttribute('src');
+    if (opener && opener.focus) opener.focus();
+  }
+
+  document.querySelectorAll('figure img').forEach(function (img) {
+    img.setAttribute('tabindex', '0');
+    img.setAttribute('role', 'button');
+    img.addEventListener('click', function () {
+      opener = img;
+      scale = 1;
+      zoomImg.src = img.src;
+      zoomImg.alt = img.alt || 'Diagram preview';
+      var fig = img.closest('figure');
+      var cap = fig ? fig.querySelector('figcaption') : null;
+      caption.textContent = cap ? cap.textContent.trim() : (img.alt || 'Architecture Diagram');
+      applyScale();
+      modal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('zoomCloseBtn').focus();
+    });
+    img.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        img.click();
+      }
+    });
+  });
+
+  document.getElementById('zoomInBtn').addEventListener('click', function () {
+    scale = Math.min(2.5, +(scale + 0.25).toFixed(2));
+    applyScale();
+  });
+  document.getElementById('zoomOutBtn').addEventListener('click', function () {
+    scale = Math.max(0.75, +(scale - 0.25).toFixed(2));
+    applyScale();
+  });
+  document.getElementById('zoomResetBtn').addEventListener('click', function () {
+    scale = 1;
+    applyScale();
+  });
+  document.getElementById('zoomCloseBtn').addEventListener('click', closeModal);
+  stage.addEventListener('click', function (ev) {
+    if (ev.target === stage) closeModal();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (!modal.classList.contains('is-open')) return;
+    if (ev.key === 'Escape') closeModal();
+    if (ev.key === '+' || ev.key === '=') {
+      scale = Math.min(2.5, +(scale + 0.25).toFixed(2));
+      applyScale();
+    }
+    if (ev.key === '-') {
+      scale = Math.max(0.75, +(scale - 0.25).toFixed(2));
+      applyScale();
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

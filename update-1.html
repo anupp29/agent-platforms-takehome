@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physarum Software — Take-Home Assignment · Update 1: Agent Platforms &amp; Background Coding Agents</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231D4ED8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='system-ui,-apple-system,sans-serif' font-weight='700' font-size='36'%3EP%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Update 1 — Understand the Platforms (U1, U2, U3) | Physarum Take-Home">
+<meta property="og:description" content="Code-verified trace of ABCA (U1), Agentic Platform (U2), and a shared multi-fleet enterprise architecture (U3).">
+<meta property="og:url" content="https://anupp29.github.io/agent-platforms-takehome/update-1.html">
+
+<style>
+/*
+ * Editorial Engineering & Cloud Platform Architecture Brief
+ * Palette: Crisp Gallery White (#FFFFFF) + Cobalt Blue (#1D4ED8) / Deep Royal Navy (#1E3A8A) + Soft Ice-Blue Band (#F0F6FF)
+ * Fonts: IBM Plex Sans (display & body), IBM Plex Serif italic (pull quote), IBM Plex Mono (code, symbols, headers)
+ */
+:root {
+  --paper: #FFFFFF;
+  --band: #F0F6FF;
+  --ink: #0F172A;
+  --ink2: #1E293B;
+  --mute: #475569;
+  --hair: #CBD5E1;
+  --hair-soft: #E2E8F0;
+  --accent: #1D4ED8;
+  --accent-text: #1E3A8A;
+  --accent-2: #0284C7;
+  --accent-2-text: #0C4A6E;
+  --warn-accent: #B45309;
+  --danger-accent: #B91C1C;
+  --pad-x: clamp(24px, 9.5vw, 112px);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 15.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 56px var(--pad-x) 84px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+main {
+  width: 100%;
+}
+
+/* Typography */
+.kicker {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 12px;
+}
+
+h1 {
+  font-size: clamp(32px, 3.8vw, 48px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0 0 16px;
+  text-wrap: pretty;
+  max-width: 28ch;
+}
+
+.deck {
+  font-size: 17.5px;
+  line-height: 1.55;
+  color: var(--ink2);
+  margin: 0 0 22px;
+  max-width: 72ch;
+  text-wrap: pretty;
+}
+
+h2 {
+  font-size: clamp(23px, 2.4vw, 30px);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: var(--accent-text);
+  margin: 0 0 14px;
+  text-wrap: pretty;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+h4 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--accent-text);
+  margin: 0 0 10px;
+}
+
+p {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  max-width: 74ch;
+}
+
+.measure {
+  max-width: 74ch;
+}
+
+code, .file {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.85em;
+  color: var(--accent-text);
+  background: #EFF6FF;
+  padding: 1px 5px;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+
+.file {
+  font-weight: 500;
+}
+
+/* Hero & Metadata */
+.hero {
+  border-top: 4px solid var(--accent);
+  padding-top: 26px;
+}
+
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--mute);
+  margin: 0 0 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hair-soft);
+}
+
+.meta-line span strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.lead-note {
+  border-left: 3px solid var(--accent);
+  padding: 10px 0 10px 18px;
+  margin: 0 0 28px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink2);
+  max-width: 78ch;
+}
+
+.lead-note strong {
+  color: var(--accent-text);
+}
+
+/* Open 3-metric strip */
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  padding: 20px 0;
+  margin: 0 0 26px;
+}
+
+.metric-val {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  margin-bottom: 6px;
+}
+
+.metric-desc {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--mute);
+  margin: 0;
+}
+
+/* Editorial Table of Contents */
+.toc {
+  padding: 16px 0 18px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.toc-title {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 36px;
+}
+
+.toc a {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 3px 0;
+}
+
+.toc a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.toc a.toc-sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mute);
+  padding-left: 14px;
+  border-left: 2px solid var(--hair-soft);
+  margin-left: 2px;
+}
+
+.toc a.toc-sub:hover {
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+
+/* Sections */
+.sec-s {
+  margin-top: 62px;
+  padding-top: 26px;
+  border-top: 2px solid var(--accent);
+}
+
+.sec-kicker {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.sec-sub {
+  margin-top: 38px;
+  padding-top: 22px;
+  border-top: 1px solid var(--hair);
+}
+
+.cmd-line {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink);
+  border-left: 3px solid var(--accent);
+  padding: 10px 0 10px 16px;
+  margin: 16px 0 24px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.cmd-line strong {
+  color: var(--accent-text);
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 6px;
+}
+
+/* Editorial 4-Stage Ribbon (hairline, zero heavy boxes) */
+.flow-ribbon {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  margin: 22px 0 16px;
+}
+
+.flow-step {
+  border-top: 2px solid var(--accent);
+  padding-top: 10px;
+}
+
+.flow-num {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 3px;
+}
+
+.flow-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+
+.flow-file {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  color: var(--mute);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* Status Lifecycle Strip */
+.status-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 12px 0;
+  margin: 0 0 24px;
+  border-top: 1px solid var(--hair-soft);
+  border-bottom: 1px solid var(--hair-soft);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--ink2);
+}
+
+.status-label {
+  font-weight: 600;
+  color: var(--mute);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 11px;
+  margin-right: 4px;
+}
+
+.status-node {
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.status-node.warn { color: var(--warn-accent); }
+.status-node.ok { color: #0F766E; }
+.status-node.fail { color: var(--danger-accent); }
+.status-arrow { color: var(--mute); }
+
+/* Figures & Diagrams */
+figure {
+  margin: 26px 0 34px;
+  padding: 0;
+  width: 100%;
+}
+
+.fig-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--ink);
+  margin: 0 0 10px;
+  max-width: 72ch;
+  text-wrap: pretty;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+figcaption {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+  margin-top: 10px;
+  max-width: 82ch;
+}
+
+/* Stage Blocks (Open editorial layout) */
+.stage-block {
+  border-top: 1px solid var(--hair);
+  padding-top: 18px;
+  margin-top: 22px;
+}
+
+.stage-block.primary {
+  border-top: 2px solid var(--accent);
+}
+
+.stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin-bottom: 12px;
+}
+
+.stage-head h4 {
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+}
+
+.stage-owners {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--accent-text);
+  overflow-wrap: anywhere;
+}
+
+/* Multi-column open layouts */
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 40px;
+  margin-top: 20px;
+}
+
+.four-col {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px 24px;
+  margin-top: 18px;
+}
+
+.col-item {
+  border-top: 1px solid var(--hair);
+  padding-top: 16px;
+}
+
+.col-item-accent {
+  border-top: 2px solid var(--accent);
+  padding-top: 16px;
+}
+
+.col-item-teal {
+  border-top: 2px solid var(--accent-2);
+  padding-top: 16px;
+}
+
+.col-tag {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+  margin-bottom: 5px;
+}
+
+.col-tag.teal { color: var(--accent-2-text); }
+.col-tag.slate { color: var(--mute); }
+
+.col-name {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+
+.col-desc {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--ink2);
+  margin: 0;
+}
+
+/* Asymmetric split (cols 1-4 / 5-12) */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 32px;
+  margin-top: 32px;
+  padding-top: 22px;
+  border-top: 2px solid var(--accent);
+}
+
+.split-left h3 {
+  font-size: 19px;
+  color: var(--accent-text);
+  margin-bottom: 10px;
+}
+
+.split-left p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--mute);
+}
+
+/* Clean lists */
+ul.clean-list, ol.clean-list {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+ul.clean-list li, ol.clean-list li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 11px;
+  color: var(--ink2);
+  max-width: 78ch;
+}
+
+ul.clean-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+
+ol.clean-list {
+  counter-reset: step;
+}
+
+ol.clean-list > li {
+  padding-left: 26px;
+  counter-increment: step;
+}
+
+ol.clean-list > li::before {
+  content: counter(step) ".";
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+ol.sub-list {
+  margin: 10px 0 4px;
+  padding-left: 20px;
+}
+
+ol.sub-list li {
+  padding-left: 4px;
+  margin-bottom: 8px;
+  list-style: decimal;
+}
+
+ol.sub-list li::before {
+  display: none;
+}
+
+/* Editorial Accent Notes (replacing boxed callouts) */
+.accent-note {
+  border-left: 3px solid var(--accent);
+  padding: 12px 0 12px 18px;
+  margin: 20px 0 24px;
+  max-width: 82ch;
+}
+
+.accent-note.danger {
+  border-left-color: var(--danger-accent);
+}
+
+.accent-note.warn {
+  border-left-color: var(--warn-accent);
+}
+
+.accent-note-title {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent-text);
+  margin-bottom: 8px;
+}
+
+.accent-note.danger .accent-note-title { color: var(--danger-accent); }
+.accent-note.warn .accent-note-title { color: var(--warn-accent); }
+
+.accent-note p {
+  font-size: 14.5px;
+  margin-bottom: 10px;
+  max-width: none;
+}
+
+.accent-note p:last-child {
+  margin-bottom: 0;
+}
+
+/* Open Tables (no zebra stripes, crisp hairlines) */
+.table-wrap {
+  width: 100%;
+  margin: 20px 0 14px;
+  overflow: visible;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.52;
+}
+
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-text);
+  border-bottom: 2px solid var(--accent);
+  padding: 10px 14px 10px 0;
+  vertical-align: bottom;
+}
+
+tbody td {
+  padding: 13px 14px 13px 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  color: var(--ink2);
+}
+
+tbody td:first-child {
+  font-weight: 600;
+  color: var(--ink);
+  width: 19%;
+}
+
+/* Pull Quote */
+.pull-quote {
+  margin: 40px 0;
+  padding: 20px 0 20px 26px;
+  border-left: 4px solid var(--accent);
+  max-width: 66ch;
+}
+
+.pull-quote p {
+  font-family: 'IBM Plex Serif', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(20px, 2.2vw, 26px);
+  line-height: 1.38;
+  color: var(--accent-text);
+  margin: 0;
+  max-width: none;
+}
+
+/* Full-Bleed Audit Band */
+.audit-band {
+  margin-top: 64px;
+  margin-inline: calc(-1 * var(--pad-x));
+  padding: 42px var(--pad-x) 48px;
+  background: var(--band);
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid var(--hair);
+}
+
+.audit-band h2 {
+  color: var(--accent-text);
+  margin-bottom: 8px;
+}
+
+.audit-band .band-intro {
+  font-size: 14.5px;
+  color: var(--mute);
+  margin-bottom: 24px;
+  max-width: 72ch;
+}
+
+.audit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 40px;
+}
+
+.audit-item {
+  border-top: 1px solid var(--hair);
+  padding-top: 14px;
+}
+
+.audit-item h3 {
+  font-size: 15.5px;
+  color: var(--accent-text);
+  margin-bottom: 8px;
+}
+
+.audit-item p {
+  font-size: 14px;
+  line-height: 1.56;
+  margin: 0;
+}
+
+/* Responsive (screen only so A4 PDF preserves multi-column layout) */
+@media screen and (max-width: 860px) {
+  .metric-strip,
+  .toc-grid,
+  .flow-ribbon,
+  .two-col,
+  .four-col,
+  .split,
+  .audit-grid {
+    grid-template-columns: 1fr;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm 9mm; background: var(--paper, #fff); }
+  :root { --pad-x: 4mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 13.5px; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  * { overflow: visible !important; }
+  .sec-s { margin-top: 32px !important; }
+  table { display: table !important; width: 100% !important; table-layout: auto !important; font-size: 12px; }
+  thead { display: table-header-group; }
+  th, td { overflow-wrap: break-word; padding: 7px 10px 7px 0 !important; }
+  img { max-width: 100% !important; max-height: 180mm; height: auto; }
+  code, .file { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  tr, li, figure, blockquote, .stage-block, .accent-note, .metric-strip, .audit-item, .audit-band, .flow-ribbon { break-inside: avoid; }
+  h1, h2, h3, h4, .sec-kicker, .code-label, .code-head, .band-intro { break-after: avoid; break-inside: avoid; }
+  p { orphans: 3; widows: 3; }
+}
+
+/* GitHub Pages Cross-Report Navigation, Responsive Polish & Diagram Zoom */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  margin: -56px calc(-1 * var(--pad-x)) 34px;
+  padding: 11px var(--pad-x);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hair-soft);
+}
+.site-nav-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+.site-brand {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.site-brand::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.site-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.site-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.site-link:hover {
+  color: var(--accent-text);
+  background: var(--band);
+}
+.site-link.is-active {
+  color: var(--paper);
+  background: var(--accent);
+  font-weight: 600;
+}
+.site-link-gh {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  border: 1px solid var(--hair);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: #F8FAFC;
+}
+.site-link-gh:hover {
+  border-color: var(--accent);
+  background: var(--band);
+}
+
+.gh-inline-link {
+  color: var(--accent);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.gh-inline-link:hover { color: var(--accent-text); }
+
+figure img {
+  cursor: zoom-in;
+  transition: box-shadow 0.15s ease;
+}
+figure img:hover {
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+}
+.zoom-hint {
+  display: inline-block;
+  margin-top: 6px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.doc-pager {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+.doc-pager-link {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  text-decoration: none;
+  background: var(--paper);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.doc-pager-link:hover {
+  border-color: var(--accent);
+  background: var(--band);
+}
+.doc-pager-link.is-next { text-align: right; }
+.doc-pager-kicker {
+  display: block;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.doc-pager-title {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Fullscreen Diagram Lightbox */
+.zoom-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.94);
+  color: #F8FAFC;
+}
+.zoom-modal.is-open { display: flex; }
+.zoom-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  background: rgba(15, 23, 42, 0.98);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+.zoom-caption {
+  font-size: 13px;
+  color: #E2E8F0;
+  max-width: 72ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zoom-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.zoom-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: #1E293B;
+  color: #F8FAFC;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.zoom-btn:hover { background: var(--accent); border-color: var(--accent); }
+.zoom-stage {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+  cursor: zoom-out;
+}
+.zoom-stage img {
+  max-width: 96vw;
+  height: auto;
+  background: #FFFFFF;
+  border-radius: 4px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  transform-origin: top center;
+  cursor: default;
+}
+
+@media screen and (max-width: 860px) {
+  :root { --pad-x: 16px; }
+  body { padding: 20px var(--pad-x) 56px; }
+  .site-nav {
+    position: static;
+    margin: -20px calc(-1 * var(--pad-x)) 22px;
+    padding: 10px var(--pad-x);
+  }
+  .doc-pager { grid-template-columns: 1fr; }
+  .doc-pager-link.is-next { text-align: left; }
+  .table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  table { min-width: 560px; }
+  pre { font-size: 11.5px; padding: 12px; max-width: 100%; }
+  .audit-band { margin-top: 40px; padding: 28px var(--pad-x) 34px; }
+}
+
+@media print {
+  .site-nav, .doc-pager, .zoom-hint, .zoom-modal { display: none !important; }
+  table { min-width: 0 !important; }
+}
+
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Assignment Navigation">
+  <div class="site-nav-inner">
+    <a class="site-brand" href="index.html">Physarum Take-Home · Anup Patil</a>
+    <div class="site-links">
+      <a class="site-link" href="index.html">Overview</a>
+      <a class="site-link is-active" href="update-1.html" aria-current="page">Update 1 · Understand</a>
+      <a class="site-link" href="update-2.html">Update 2 · Extend</a>
+      <a class="site-link" href="update-3.html">Update 3 · Judge AI</a>
+      <a class="site-link-gh" href="https://github.com/anupp29/agent-platforms-takehome" target="_blank" rel="noopener noreferrer">GitHub Source ↗</a>
+    </div>
+  </div>
+</nav>
+<main>
+
+  <header class="hero">
+    <div class="kicker">Physarum Software &middot; Take-Home Assignment &middot; Update 1</div>
+    <h1>Agent Platforms and Background Coding Agents</h1>
+    <p class="deck">
+      Code-verified architectural walkthrough of <strong>ABCA</strong> (<code>U1</code>), the <strong>Agentic Platform</strong> (<code>U2</code>), and a unified multi-fleet enterprise design (<code>U3</code>).
+    </p>
+    <div class="meta-line">
+      <span><strong>ABCA:</strong> sample-autonomous-cloud-coding-agents-main</span>
+      <span><strong>Platform:</strong> sample-agentic-platform @ d94cc2fe</span>
+      <span><strong>Status:</strong> checked against the pinned commits</span>
+    </div>
+
+    <div class="lead-note">
+      <strong>How this was checked:</strong> file paths, limits, status codes and bugs below were read in the TypeScript/Python source, CDK constructs, Terraform IRSA/secret modules and Helm charts at the pinned commits. Line numbers can shift between commits. Where code diverges from Figure 2 or the design docs, the report says so.
+    </div>
+
+    <div class="lead-note">
+      <strong>In five lines.</strong><br>
+      <strong>U1:</strong> CLI &rarr; API Gateway/WAF &rarr; <code>createTaskCore</code> (every admission check runs before any compute) &rarr; durable orchestrator &rarr; isolated runtime &rarr; PR. State lives in DynamoDB; four layers recover from a crash.<br>
+      <strong>U2:</strong> <code>agentic_chat</code> never calls the memory or retrieval gateway, so no history is read or written, and a module-level agent leaks messages between callers.<br>
+      <strong>Gateways:</strong> agents hold no Bedrock or database IAM, which limits blast radius but adds hops and ties attribution to keys (today one shared LiteLLM key, spend logs off).<br>
+      <strong>U3:</strong> share routing, memory, tools and metering behind per-workload identity and quotas; keep the two execution planes separate.<br>
+      <strong>Bugs found:</strong> <code>reconcile-concurrency.ts</code> omits <code>AWAITING_APPROVAL</code>; the auth converter crashes on Cognito ID tokens.
+    </div>
+
+    <div class="metric-strip">
+      <div>
+        <div class="metric-val">4 layers</div>
+        <p class="metric-desc">Independent ABCA crash-recovery defenses spanning Python catch, daemon <code>/ping</code> 503, heartbeat/ECS polling, and orphan reconcilers.</p>
+      </div>
+      <div>
+        <div class="metric-val">0 calls</div>
+        <p class="metric-desc">Actual invocations from <code>agentic_chat</code> to Memory or Retrieval Gateways&mdash;diverging from Figure 2 while leaking history via a pod singleton.</p>
+      </div>
+      <div>
+        <div class="metric-val">2 planes</div>
+        <p class="metric-desc">Separate sync-chat and durable-sandbox execution planes unified over shared QOS-isolated LLM, Memory, Tool, and metering gateways.</p>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Table of Contents">
+      <div class="toc-title">Contents</div>
+      <div class="toc-grid">
+        <div>
+          <a href="#u1">U1 &mdash; Follow one background coding task (ABCA)</a>
+          <a href="#u1-stages" class="toc-sub">1. Stage-by-stage trace &amp; owning files</a>
+          <a href="#u1-state" class="toc-sub">2. State storage &amp; 4-layer crash recovery</a>
+          <a href="#u1-limits" class="toc-sub">3. Limits, enforcement &amp; audited code realities</a>
+        </div>
+        <div>
+          <a href="#u2">U2 &mdash; Follow one chat message (Agentic Platform)</a>
+          <a href="#u2-divergences" class="toc-sub">Layering, identity &amp; Figure 2 divergences</a>
+          <a href="#u2-gateways" class="toc-sub">Why gateways? IRSA boundary, gains &amp; costs</a>
+          <a href="#u3">U3 &mdash; Put both platforms together</a>
+          <a href="#verified" class="toc-sub">What I verified myself (Update 1 Audit Log)</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION U1 -->
+  <!-- ===================================================================== -->
+  <section class="sec-s" id="u1">
+    <div class="sec-kicker">U1 &middot; Background Coding Task</div>
+    <h2>Follow One Background Coding Task (ABCA)</h2>
+
+    <div class="cmd-line">
+      <strong>Scenario:</strong> bgagent submit --repo org/repo-x --task "fix the typo in the README of repo X"
+    </div>
+
+    <div class="flow-ribbon">
+      <div class="flow-step">
+        <div class="flow-num">Stage 1 &middot; CLI</div>
+        <div class="flow-name">Local Validate &amp; Pin</div>
+        <div class="flow-file">cli/src/commands/submit.ts</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Stage 2 &middot; Edge / API</div>
+        <div class="flow-name">Zero-Compute Admission</div>
+        <div class="flow-file">cdk/src/handlers/shared/create-task-core.ts</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Stage 3 &middot; Durable Orch</div>
+        <div class="flow-name">Queue, Preflight &amp; Poll</div>
+        <div class="flow-file">cdk/src/handlers/orchestrate-task.ts</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-num">Stage 4 &middot; Sandbox</div>
+        <div class="flow-name">Clone, Cedar &amp; PR</div>
+        <div class="flow-file">agent/src/pipeline.py &amp; post_hooks.py</div>
+      </div>
+    </div>
+
+    <div class="status-strip" aria-label="Task lifecycle statuses">
+      <span class="status-label">Lifecycle:</span>
+      <span class="status-node">SUBMITTED (201)</span>
+      <span class="status-arrow">&rarr;</span>
+      <span class="status-node warn">QUEUED (at 10 slots)</span>
+      <span class="status-arrow">&rarr;</span>
+      <span class="status-node">HYDRATING</span>
+      <span class="status-arrow">&rarr;</span>
+      <span class="status-node">RUNNING</span>
+      <span class="status-arrow">&rarr;</span>
+      <span class="status-node warn">AWAITING_APPROVAL</span>
+      <span class="status-arrow">&rarr;</span>
+      <span class="status-node ok">COMPLETED (PR opened)</span>
+      <span class="status-arrow">/</span>
+      <span class="status-node fail">FAILED</span>
+    </div>
+
+    <figure>
+      <div class="fig-title">ABCA separates zero-compute API admission from a 9-hour durable orchestrator and an isolated 8-hour sandbox</div>
+      <img src="assets/diagrams/u1_fig1.png" alt="Figure 1 — ABCA Task Lifecycle, Admission Gates &amp; Crash Recovery">
+      <figcaption><strong>Figure 1 (U1):</strong> End-to-end ABCA task execution from CLI intake through pre-compute admission, 9 h durable orchestrator, 8 h isolated sandbox, 4-layer crash recovery, and audited implementation gaps.<span class="zoom-hint">Click diagram to inspect full-size &middot; Esc to close</span></figcaption>
+    </figure>
+
+    <h3 id="u1-stages">1. Stage-by-Stage Execution Flow &amp; Owning Files</h3>
+
+    <div class="stage-block primary">
+      <div class="stage-head">
+        <h4>Stage 1 &mdash; CLI Validation &amp; Submission</h4>
+        <span class="stage-owners">cli/src/commands/submit.ts</span>
+      </div>
+      <ul class="clean-list">
+        <li><strong>Local Pre-Validation &amp; Workflow Pinning</strong> (<span class="file">cli/src/commands/submit.ts</span>): <code>makeSubmitCommand()</code> validates <code>--repo</code> (<code>owner/repo</code>), <code>--max-turns</code> (<code>1..500</code>), <code>--max-budget</code> (<code>0.01..100</code> USD), <code>--approval-timeout</code>, <code>--pre-approve</code>, and <code>--attachment</code> (&le; <code>10</code> files, <code>500 KB</code> inline / <code>3 MB</code> total inline) locally before touching the network.</li>
+        <li>Because the server's <code>resolveWorkflowRef()</code> defaults an omitted <code>workflow_ref</code> to the repo-less <code>default/agent-v1</code>, the CLI explicitly pins <code>workflow_ref = "coding/new-task-v1"</code> (<code>DEFAULT_CODING_WORKFLOW_ID</code>) whenever <code>--repo</code> is given without <code>--workflow</code>/<code>--pr</code>/<code>--review-pr</code>.</li>
+        <li><strong>Auth &amp; HTTP Dispatch</strong> (<span class="file">cli/src/api-client.ts</span>, <span class="file">cli/src/auth.ts</span>, <span class="file">cli/src/wait.ts</span>): <code>ApiClient.createTask()</code> fetches a Cognito <strong>ID token</strong> (refreshed <code>5 m</code> prior to expiry via <code>REFRESH_TOKEN_AUTH</code>) and sends <code>POST /tasks</code> with optional <code>Idempotency-Key</code>. With <code>--wait</code>, <span class="file">cli/src/wait.ts</span> polls every <code>5s</code> up to <code>24h</code> (<code>MAX_TRANSIENT_FAILURES = 5</code>).</li>
+      </ul>
+    </div>
+
+    <div class="stage-block primary">
+      <div class="stage-head">
+        <h4>Stage 2 &mdash; API Edge &amp; Synchronous Pre-Compute Admission (Zero Compute Spent)</h4>
+        <span class="stage-owners">cdk/src/constructs/task-api.ts &middot; cdk/src/handlers/create-task.ts &middot; cdk/src/handlers/shared/create-task-core.ts</span>
+      </div>
+      <ul class="clean-list">
+        <li><strong>Edge Protections</strong> (<span class="file">cdk/src/constructs/task-api.ts</span>): Regional AWS WAFv2 enforces <code>RateLimitRule</code> (<code>1,000</code> req/IP), <code>AWSManagedRulesCommonRuleSet-TaskPaths</code> (excluding <code>SizeRestrictions_BODY</code> on <code>/v1/tasks</code>), and <code>AWSManagedRulesKnownBadInputsRuleSet</code>; API Gateway enforces <code>60 rps / 100 burst</code> and <code>CognitoUserPoolsAuthorizer</code>.</li>
+        <li><strong>Synchronous Admission Pipeline</strong> (<span class="file">cdk/src/handlers/shared/create-task-core.ts</span> <code>createTaskCore</code>): Executes strictly before any orchestrator or container runs:
+          <ol class="sub-list">
+            <li><em>Identity &amp; Workflow Allowlist:</em> Extracts Cognito <code>user_id</code> (<code>401</code> if missing) and <code>teamIds</code>; validates <code>workflow_ref</code> and checks <code>disallowedWorkflowModel()</code> (<code>400</code>).</li>
+            <li><em>Repository Onboarding Gate:</em> <code>lookupRepo(body.repo)</code> queries <code>RepoTable</code>; unknown/inactive repos fail immediately with <strong><code>422 REPO_NOT_ONBOARDED</code></strong> (corrupt blueprint <code>approval_gate_cap</code> fails closed with <code>503</code>), followed by strict input field validation (<code>400</code>).</li>
+            <li><em>Idempotency Deduplication:</em> Queries <code>TaskTable</code> GSI <code>IdempotencyIndex</code>; same user replays HTTP <strong><code>200 Idempotent-Replay: true</code></strong>, while cross-user collision returns <strong><code>409 DUPLICATE_TASK</code></strong>.</li>
+            <li><em>Monthly Hard-Stop Budget Gate:</em> <code>checkBudgetAdmission(userId, teamIds)</code> (<span class="file">cdk/src/handlers/shared/budgets.ts</span>) uses <code>ConsistentRead: true</code> on <code>BudgetTable</code> across <code>USER#</code> and <code>TEAM#</code> scopes. If <code>hardStop &amp;&amp; utilizationPercent &gt;= 100</code>, admission rejects with <strong><code>429 BUDGET_EXCEEDED</code></strong> before spending on Guardrails (DDB errors fail closed with <code>503</code>).</li>
+            <li><em>Fail-Closed Content Screening &amp; Persist:</em> Calls Bedrock <code>ApplyGuardrailCommand</code> (<code>source: 'INPUT'</code>, <code>400</code>/<code>503</code>) plus EXIF-stripping/screening on inline attachments; writes conditional <code>PutCommand</code> (<code>status = 'SUBMITTED'</code>) to <code>TaskTable</code>, best-effort <code>task_created</code> to <code>TaskEventsTable</code>, asynchronously invokes <code>ORCHESTRATOR_FUNCTION_ARN</code> (<code>InvocationType: 'Event'</code>, payload <code>&#123; task_id &#125;</code>), and returns HTTP <strong><code>201</code></strong>.</li>
+          </ol>
+        </li>
+      </ul>
+    </div>
+
+    <div class="stage-block">
+      <div class="stage-head">
+        <h4>Stage 3 &mdash; 9 h Durable Orchestrator</h4>
+        <span class="stage-owners">cdk/src/handlers/orchestrate-task.ts &middot; cdk/src/handlers/shared/orchestrator.ts &middot; cdk/src/constructs/task-orchestrator.ts</span>
+      </div>
+      <ul class="clean-list">
+        <li><code>durableHandler</code> runs inside <code>withDurableExecution()</code> (<code>DURABLE_EXECUTION_TIMEOUT_HOURS = 9</code>):</li>
+        <li><strong><code>load-task</code> &amp; <code>load-blueprint</code>:</strong> Loads the task row and merges repository blueprint overrides with platform defaults.</li>
+        <li><strong><code>admission-control</code>:</strong> Atomically increments <code>UserConcurrencyTable</code> (<code>active_count &lt; 10</code> in <span class="file">cdk/src/stacks/agent.ts</span>, env fallback <code>3</code>). At capacity, parks <code>SUBMITTED &rarr; QUEUED</code> with zero slot held; <span class="file">cdk/src/handlers/reconcile-admission-queue.ts</span> drains <code>StatusIndex</code> FIFO every minute (<code>QUEUE_MAX_AGE_SECONDS = 86400</code>).</li>
+        <li><strong><code>pre-flight</code></strong> (<span class="file">cdk/src/handlers/shared/preflight.ts</span>): Verifies GitHub secret, <code>GET /rate_limit</code> (<code>5s</code> timeout), <code>GET /repos/&lt;repo&gt;</code>, and GraphQL <code>viewerPermission</code> (<code>WRITE | MAINTAIN | ADMIN</code>). Failures mark <code>FAILED</code> and release the concurrency slot before hydration or compute allocation.</li>
+        <li><strong><code>hydrate-context</code></strong> (<span class="file">cdk/src/handlers/shared/context-hydration.ts</span>, <span class="file">cdk/src/handlers/shared/memory.ts</span>): Transitions <code>SUBMITTED &rarr; HYDRATING</code>; loads AgentCore Memory on <code>/&#123;repo&#125;/knowledge/</code> (<code>topK: 5</code>) and <code>/&#123;repo&#125;/episodes/</code> (<code>topK: 3</code>, <code>2,000</code>-token budget, fail-open; <code>content_sha256</code> logs <code>WARN</code> on drift while relying on <code>sanitizeExternalContent()</code>); builds the prompt (<code>100,000</code>-token budget); resolves registry assets (fail-closed); and screens fetched GitHub issue/PR text via Guardrails (fail-closed).</li>
+        <li><strong><code>start-session</code>:</strong> Dispatches via <code>ComputeStrategy</code> (<span class="file">agentcore-strategy.ts</span>, <span class="file">ecs-strategy.ts</span>, or <span class="file">lambda-microvm-strategy.ts</span>) with 1 in-step transient auto-retry via <code>startSessionWithRetry</code> (<span class="file">cdk/src/handlers/orchestrate-task.ts#L241</span>); durable Lambda step retry is disabled specifically for <code>lambda-microvm</code> (<code>retryStrategy: () =&gt; (&#123; shouldRetry: false &#125;)</code> at <code>#L398-L400</code>) paired with a conditional start receipt so retries never double-spawn VMs, moving <code>HYDRATING &rarr; RUNNING</code>.</li>
+        <li><strong><code>await-agent-completion</code> &amp; <code>finalize</code>:</strong> <code>context.waitForCondition</code> polls every <code>30s</code> (&le; <code>1,020</code> attempts, zero Lambda idle compute charge); <code>finalizeTask</code> stamps <code>90d</code> TTL, writes minimal fallback memory if <code>!task.memory_written</code>, decrements concurrency, and cleans up S3 payloads / MicroVMs.</li>
+      </ul>
+    </div>
+
+    <div class="stage-block">
+      <div class="stage-head">
+        <h4>Stage 4 &mdash; Isolated 8 h Sandbox &amp; Pull Request Delivery</h4>
+        <span class="stage-owners">agent/src/server.py &middot; agent/src/pipeline.py &middot; agent/src/runner.py &middot; agent/src/post_hooks.py</span>
+      </div>
+      <ul class="clean-list">
+        <li><strong>Bootstrap</strong> (<span class="file">agent/src/server.py</span>): On AgentCore and MicroVM, <code>POST /invocations</code> spawns <code>_run_task_background</code> and a <code>45s</code> <code>_heartbeat_worker</code>, returning <code>"accepted"</code> immediately; <code>GET /ping</code> answers <code>HealthyBusy</code> (AgentCore enforces the <code>8h</code> ceiling via <code>RUNTIME_SESSION_TIMEOUT_HOURS = 8</code> in <span class="file">cdk/src/stacks/agent.ts#L165</span>) or <code>503</code> if the thread dies. On ECS, the overridden boot command imports <code>run_task_from_payload</code> from <span class="file">agent/src/entrypoint.py</span> (re-exporting <span class="file">agent/src/pipeline.py</span>).</li>
+        <li><strong>Scoped Creds &amp; Repo Prep</strong> (<span class="file">agent/src/pipeline.py</span>, <span class="file">agent/src/aws_session.py</span>, <span class="file">agent/src/attachments.py#L127</span>, <span class="file">agent/src/repo.py</span>): STS-assumes <code>AgentSessionRole</code> tagged <code>&#123;user_id, repo, task_id&#125;</code> when <code>AGENT_SESSION_ROLE_ARN</code> is configured (failing closed with <code>SessionScopingError</code> on STS failure, or falling back to ambient credentials and logging <code>UNSCOPED</code> at <span class="file">agent/src/pipeline.py#L1174</span> when unset); writes <code>RUNNING</code> + initial heartbeat (<span class="file">agent/src/task_state.py</span>); verifies S3 attachment SHA-256 checksums (<span class="file">agent/src/attachments.py#L127</span>); clones via <code>gh repo clone --no-upstream</code> with <code>!gh auth git-credential</code> and <code>git push --dry-run</code> preflight; checks out <code>bgagent/&lt;task_id&gt;/&lt;slug&gt;</code>; installs tools with <code>mise trust</code>/<code>install</code>; and captures pre-agent baselines (exit <code>127</code> marks missing build gates cleanly as <code>inert</code>).</li>
+        <li><strong>Agent Execution</strong> (<span class="file">agent/src/workflow/runner.py</span> &rarr; <span class="file">agent/workflows/coding/new-task-v1.yaml</span> &rarr; <span class="file">agent/src/runner.py</span>): Runs <code>only_kinds=&#123;"run_agent"&#125;</code>; sets <code>CLAUDE_CODE_USE_BEDROCK=1</code>; writes <code>0600</code> <code>/home/agent/.bedrock-attribution.json</code> for <span class="file">agent/src/bedrock_creds_helper.py</span> via <span class="file">agent/managed-settings.json</span> (<code>awsCredentialExport</code>); strips OTEL vars from subprocess env; attaches Cedar <code>PolicyEngine</code> (<span class="file">agent/src/policy.py</span>) + <span class="file">agent/src/hooks.py</span> + <code>StuckGuard</code> (<span class="file">agent/src/stuck_guard.py</span>) + <span class="file">agent/src/output_scanner.py</span>; removes <code>_DISALLOWED_TOOLS</code>; and invokes <code>ClaudeSDKClient</code> while <code>_ProgressWriter</code> (<span class="file">agent/src/progress_writer.py</span>) streams events to <code>TaskEventsTable</code>.</li>
+        <li><strong>Post-Hooks, PR Adoption &amp; Stream Rollup</strong> (<span class="file">agent/src/post_hooks.py</span>, <span class="file">agent/src/memory.py</span>): Checks <code>_task_is_cancelled()</code>, runs <code>reconcile_agent_branch</code> &rarr; <code>ensure_committed</code> (<code>git add -u</code>; skips untracked files) &rarr; <code>verify_build</code>/<code>verify_lint</code> (<code>1,800s</code>, <code>regression_only</code>) &rarr; <code>ensure_pr</code> (<span class="file">agent/src/post_hooks.py#L711-L729</span>, adopting an existing agent-created PR first or pushing + calling <code>gh pr create</code> as a safety net when absent). <code>_apply_delivery_gate()</code> fails empty runs; Schema v3 episode writes to AgentCore Memory; <code>write_terminal("COMPLETED")</code> persists <code>cost_usd</code>, triggering <code>OrchestrationReconciler</code> (<span class="file">cdk/src/constructs/orchestration-reconciler.ts</span> / <span class="file">cdk/src/handlers/orchestration-reconciler.ts#L1845</span>) via the <code>TaskTable</code> <code>NEW_IMAGE</code> DDB stream to call <span class="file">cdk/src/handlers/budget-rollup.ts</span> (<code>rollupTaskCost</code>).</li>
+      </ul>
+    </div>
+
+    <div class="split" id="u1-state">
+      <div class="split-left">
+        <h3>2. Where Task State Lives &amp; Half-Way Crash Recovery</h3>
+        <p><strong>Authoritative State Store:</strong> DynamoDB <span class="file">cdk/src/constructs/task-table.ts</span> (<code>TaskTable</code>, PK <code>task_id</code>, <code>6</code> GSIs: <code>UserStatusIndex</code>, <code>UserCreatedAtIndex</code>, <code>StatusIndex</code>, <code>IdempotencyIndex</code>, <code>LinearIssueIndex</code>, <code>JiraIssueIndex</code>, <code>90d</code> TTL, <code>NEW_IMAGE</code> stream), plus <code>TaskEventsTable</code>, <code>UserConcurrencyTable</code>, <code>BudgetTable</code>, <code>TaskApprovalsTable</code> (<code>TaskApprovalsTableV2</code> in <span class="file">cdk/src/stacks/agent.ts</span>), <code>TaskNudgesTable</code>, <code>OrchestrationTable</code>, <code>RepoTable</code>, Lambda Durable checkpoints (<code>14d</code>), and optional workspace <code>workflow_state.json</code>.</p>
+      </div>
+      <div>
+        <ol class="clean-list">
+          <li><strong>Layer 1 &mdash; Caught Exception in <code>run_task</code>:</strong> <span class="file">agent/src/pipeline.py</span> uploads <code>--trace</code> and conditionally writes <code>FAILED</code> (<span class="file">agent/src/task_state.py#L340</span> <code>ConditionExpression: #s IN (:running, :hydrating, :finalizing, :awaiting_approval)</code>), running <code>write_trace_uri_conditional</code> self-heal if cancelled concurrently.</li>
+          <li><strong>Layer 2 &mdash; Uncaught Thread Panic:</strong> <span class="file">agent/src/server.py</span> flips <code>/ping</code> to <code>503</code> and executes a backup <code>write_terminal("FAILED")</code>.</li>
+          <li><strong>Layer 3 &mdash; Silent Container Death / OOM:</strong> <code>evaluateAgentHeartbeat</code> (<span class="file">cdk/src/handlers/shared/agent-heartbeat.ts</span>) fails <code>'stale'</code> if <code>age &gt; 120s</code> grace and last heartbeat <code>&gt; 240s</code> ago, or <code>'missing'</code> at <code>120 + 240 = 360s</code> with zero heartbeats; ECS polling (<span class="file">cdk/src/handlers/orchestrate-task.ts</span>) fails on <code>1</code> non-zero <code>STOPPED</code> exit, <code>5</code> consecutive exit-<code>0</code> <code>STOPPED</code> polls without terminal DDB, or <code>3</code> consecutive <code>DescribeTasks</code> errors.</li>
+          <li><strong>Layer 4 &mdash; Control-Plane Crash &amp; Orphan Reconcilers:</strong> Durable Lambda replays from checkpoints without relaunching compute; <span class="file">cdk/src/handlers/reconcile-stranded-tasks.ts</span> fails tasks stuck in <code>SUBMITTED</code>/<code>HYDRATING</code> &gt; <code>1,200s</code> or <code>AWAITING_APPROVAL</code> &gt; <code>7,200s</code> (from <code>status_created_at</code>); <span class="file">cdk/src/handlers/reconcile-concurrency.ts</span> reconciles slot drift every <code>15m</code>.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="sec-sub" id="u1-limits">
+      <h3>3. Limits, Enforcement &amp; Audited Code Realities</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:18%">Limit Category</th>
+              <th style="width:31%">Verified Control / Bounds</th>
+              <th style="width:51%">Where Enforced &amp; Audited Code Reality</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Budgets</td>
+              <td>Monthly user/team hard-stop (<code>&ge; 100% &rarr; 429</code>); per-task cap <code>$0.01&ndash;100</code></td>
+              <td><span class="file">cdk/src/handlers/shared/create-task-core.ts</span> / <span class="file">budgets.ts</span>; <code>ClaudeAgentOptions.max_budget_usd</code> (<span class="file">agent/src/runner.py#L603</span>). <strong>Race gap:</strong> <span class="file">cdk/src/handlers/budget-rollup.ts</span> (<code>rollupTaskCost</code> via <code>orchestration-reconciler.ts</code>) rolls up post-terminal only&mdash;parallel tasks can overshoot tight limits.</td>
+            </tr>
+            <tr>
+              <td>Turns &amp; Loop</td>
+              <td><code>max_turns</code> <code>1&ndash;500</code> (def. <code>100</code>); <code>StuckGuard</code> (<code>3</code> identical / <code>5</code> of <code>6</code> failures)</td>
+              <td><code>ClaudeAgentOptions.max_turns</code> (<span class="file">agent/src/runner.py#L600</span>); advisory steer hook in <span class="file">agent/src/stuck_guard.py</span>.</td>
+            </tr>
+            <tr>
+              <td>Timeouts</td>
+              <td>API <code>15s</code>; Durable <code>9h</code>; AgentCore <code>8h</code>; Verify <code>1,800s</code></td>
+              <td><span class="file">cdk/src/constructs/task-api.ts</span>, <span class="file">task-orchestrator.ts</span>, <span class="file">cdk/src/stacks/agent.ts#L165</span>, <span class="file">agent/src/post_hooks.py</span>.</td>
+            </tr>
+            <tr>
+              <td>Concurrency &amp; Rate Caps</td>
+              <td><code>active_count &lt; 10</code> (<code>QUEUED</code> &le; <code>24h</code>); WAF <code>1k</code>/IP; APIGW <code>60/100</code>; <code>30</code> approve/m; <code>10</code> nudge/m</td>
+              <td><span class="file">orchestrator.ts</span>, <span class="file">rate-limit.ts</span>, <span class="file">approve-task.ts#L42</span>, <span class="file">nudge-task.ts#L39</span>. <strong>Audited bug:</strong> <span class="file">cdk/src/handlers/reconcile-concurrency.ts#L40-L48</span> omits <code>AWAITING_APPROVAL</code>, dropping paused slots on the next <code>15m</code> cron tick (<code>0&ndash;15m</code> after pause). <em>(<span class="file">docs/design/ORCHESTRATOR.md</span> hourly cap is absent from <code>cdk/src</code>.)</em></td>
+            </tr>
+            <tr>
+              <td>Policy &amp; Isolation</td>
+              <td>Cedar <code>hard_deny</code>/<code>soft_deny</code> (<code>64 KB</code> max, cap <code>50</code>, <code>20</code>/m gates); <code>_DISALLOWED_TOOLS</code>; <code>output_scanner</code> (&le; <code>5M chars</code>); TCP <code>443</code>; <code>DnsFirewall</code></td>
+              <td><span class="file">agent/src/policy.py#L144-L145</span>, <span class="file">output_scanner.py#L168</span>, <span class="file">agent-vpc.ts#L217-L227</span>, <span class="file">agent-session-role.ts#L117-L226</span>. Under <code>bypassPermissions</code> (<span class="file">runner.py#L378-L409</span>), only <code>disallowed_tools</code> removes tools and repo <code>.claude/</code> still loads; <span class="file">cdk/src/stacks/agent.ts#L572</span> deploys <code>DnsFirewall</code> in <code>observationMode: true</code> (<code>ALERT</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION U2 -->
+  <!-- ===================================================================== -->
+  <section class="sec-s" id="u2">
+    <div class="sec-kicker">U2 &middot; Interactive Chat Trace</div>
+    <h2>Follow One Chat Message (Agentic Platform)</h2>
+
+    <div class="cmd-line">
+      <strong>Scenario:</strong> A user sends "Summarise what we discussed yesterday." to POST /api/agentic-chat/stream
+    </div>
+
+    <figure>
+      <div class="fig-title">Actual agentic_chat execution skips Memory and Retrieval Gateways and exposes four critical runtime defects</div>
+      <img src="assets/diagrams/u1_fig2.png" alt="Figure 2 — Agentic Platform Request Trace vs. Ideal Figure 2 Architecture">
+      <figcaption><strong>Figure 2 (U2):</strong> Live request/SSE execution path across CloudFront, ALB, FastAPI middleware, Strands, and LiteLLM vs. the intended Figure 2 architecture, IRSA boundary, and verified defects.<span class="zoom-hint">Click diagram to inspect full-size &middot; Esc to close</span></figcaption>
+    </figure>
+
+    <h3>1. Layering in <span class="file">src/agentic_platform/agent/agentic_chat/</span></h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:20%">Layer</th>
+            <th style="width:30%">Owning File(s)</th>
+            <th style="width:50%">Verified Role &amp; Audited Findings</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Thin HTTP Server</td>
+            <td><span class="file">src/agentic_platform/agent/agentic_chat/server.py</span></td>
+            <td>Owns FastAPI routing (<code>/invocations</code>, <code>/invoke</code>, <code>/stream</code> SSE <code>StreamingResponse</code>, <code>/health</code>, <code>/ping</code>) and middleware setup only. <code>@handle_exceptions</code> is commented out on <code>/invoke</code> (<code>L28</code>); <code>__main__</code> binds <code>:8003</code> while <span class="file">Dockerfile</span> runs Uvicorn on <code>:8080</code>.</td>
+          </tr>
+          <tr>
+            <td>Controller (Business Logic)</td>
+            <td><span class="file">src/agentic_platform/agent/agentic_chat/controller/agentic_chat_controller.py</span></td>
+            <td>Instantiates a <strong>module-level singleton</strong> <code>agent = StrandsAgenticChatAgent()</code> (<code>L13</code>), rejects <code>stream=True</code> on <code>invoke()</code>, and calls synchronous <code>agent.invoke()</code> inside <code>async def invoke</code> (blocking Uvicorn's loop). <em>(Contrast <span class="file">langgraph_chat/chat_controller.py</span> with placeholder <code># TODO</code> memory hooks.)</em></td>
+          </tr>
+          <tr>
+            <td>Agent &amp; Stream Converter</td>
+            <td><span class="file">agentic_chat_agent.py</span> &amp; <span class="file">streaming/strands_converter.py</span></td>
+            <td>Calls <code>LLMGatewayClient.get_client_info()</code> (<code>f"&#123;endpoint&#125;/v1"</code>), initializes Strands <code>OpenAIModel(model_id=SONNET_LITELLM_MODEL_ID, timeout=30)</code> + <code>Agent(model=self.model, tools=[calculator])</code>. <span class="file">prompt/agentic_chat_prompt.py</span> is <strong>never imported</strong>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-sub" id="u2-divergences">
+      <h3>2. Identity, History, Model Payload &amp; Audited Divergences</h3>
+      <ul class="clean-list">
+        <li><strong>Ingress &amp; Auth Middleware</strong> (<span class="file">src/agentic_platform/core/middleware/configure_middleware.py</span>): Requests flow CloudFront <code>/api/*</code> &rarr; Internal ALB &rarr; Pod <code>:8080</code> through LIFO middleware: <code>CORSMiddleware</code> &rarr; <code>PathTransformMiddleware</code> (rewrites <code>/api/agentic-chat/stream</code> &rarr; <code>/stream</code>) &rarr; <code>AuthMiddleware</code> (skipped in <code>agentcore</code>; mocks <code>test-user-123</code> in <code>local</code>; RS256 JWKS with <code>verify_aud: False</code>) &rarr; <code>RequestContextMiddleware</code> storing <code>auth_context_var</code> and <code>auth_token_var</code>.
+          <br><em>Audited Auth Bug:</em> <code>CognitoTokenAuthConverter</code> (<span class="file">src/agentic_platform/core/middleware/auth/token_auth_converter.py#L45-L53</span>) branches on <code>client_id</code> (present on Access tokens, absent on ID tokens); unrecognized or ID tokens return <code>None</code> and crash <code>store_auth_result</code> (<span class="file">auth_middleware.py#L76</span>) with <code>AttributeError</code>.</li>
+        <li><strong>History Read/Write = NONE + Pod-Singleton Leak:</strong> Unlike Figure 2, <code>agentic_chat</code> makes <strong>zero</strong> calls to <code>MemoryGatewayClient</code> (<span class="file">core/client/memory_gateway/memory_gateway_client.py</span>) or <code>RetrievalGatewayClient</code>. Yesterday's context is neither read nor saved. What reaches LiteLLM is: <strong>no system prompt</strong>, tool schema <code>[calculator]</code>, the user prompt (if <code>get_text_content()</code> is <code>None</code>, <span class="file">agentic_chat_agent.py#L71</span> raises <code>AttributeError</code> caught into <code>ErrorEvent</code> while sync <code>invoke</code> at <code>L52</code> crashes unhandled), <strong>plus lingering <code>self.agent.messages</code> from earlier callers on the pod singleton</strong>.</li>
+        <li><strong>Memory Gateway Backend Gaps:</strong> Even when called directly via <span class="file">service/memory_gateway/server.py</span>, EKS defaults (<code>MEMORY_PROVIDER: "bedrock_agentcore"</code>) use <code>BedrockAgentCoreMemoryClient</code> (<span class="file">bedrock_agentcore_memory_client.py#L154-L168</span>), which returns <code>memories=[]</code> without <code>session_id</code>; meanwhile <code>PGMemoryClient</code> (<span class="file">pg_memory_client.py#L159-L305</span>) lacks text-query and date filters in <code>GetMemoriesRequest</code> (<span class="file">memory_models.py#L204-L218</span>) and embeds summary <code>memory_content</code> while writing raw <code>messages_json</code> into <code>content</code> during <code>create_memory()</code>.</li>
+        <li><strong>Identity Drop at LiteLLM &amp; SSE Return:</strong> While <code>MemoryGatewayClient</code> forwards <code>auth_token_var</code> to <span class="file">caller_identity.py</span>, <span class="file">litellm_gateway_client.py#L36</span> drops the caller JWT and sends static <code>LITELLM_KEY</code>, which Terraform (<span class="file">agent-secret.tf</span> / <span class="file">litellm-secret.tf</span>) sets equal to <strong><code>LITELLM_MASTER_KEY</code></strong>. EKS Helm <span class="file">configmap.yaml#L11-L17,L64</span> sets <code>disable_spend_logs: true</code> and omits <code>SONNET_LITELLM_MODEL_ID</code>. Tokens stream from Bedrock <code>ConverseStream</code> via LiteLLM &rarr; <code>StrandsStreamingConverter</code> (<code>StartEvent</code>, <code>ContentBlockStart</code>, <code>TextDeltaEvent</code>, <code>DoneEvent</code>) &rarr; ALB &rarr; CloudFront.</li>
+      </ul>
+    </div>
+
+    <div class="sec-sub" id="u2-gateways">
+      <h3>3. Credential Boundary: Why Gateways Instead of Direct Cloud IAM</h3>
+      <div class="accent-note">
+        <div class="accent-note-title">Verified IRSA Wall &amp; Direct-Access Bypass Exceptions</div>
+        <p><span class="file">infrastructure/modules/irsa/agent.tf</span> grants <code>agent_role</code> (<code>*agent-sa</code>) <strong>only</strong> <code>secretsmanager:GetSecretValue</code> on <code>agent_secret_arns</code>&mdash;zero Bedrock, Aurora, Redis, AgentCore Memory, or KB IAM permissions. Model and data permissions live solely on gateway roles (<span class="file">litellm.tf</span>, <span class="file">memory_gateway.tf</span> with <code>rds-db:connect</code> + <code>BedrockAgentCoreFullAccess</code>, and <span class="file">retrieval_gateway.tf</span>). <strong>Repo exceptions bypassing gateways:</strong> direct <code>boto3</code> AWS calls in <span class="file">agentic_rag/tool/kb_tool.py</span>, <span class="file">mcp_server/bedrock_kb_mcp_server/server.py</span>, and <span class="file">strands_glue_athena/tools/&#123;athena_tools.py, glue_tools.py&#125;</span>, plus direct Strands Bedrock models in <span class="file">jira_agent/jira_agent.py</span> (<code>BedrockModel</code>) and <span class="file">strands_glue_athena/agent_service.py</span> (<code>model=model_id</code>).</p>
+      </div>
+
+      <div class="two-col">
+        <div class="col-item-accent">
+          <h4>What Gateways Gain</h4>
+          <ul class="clean-list">
+            <li>Prompt-injected or compromised pods cannot touch Aurora, read sibling users' sessions, or exhaust raw Bedrock quotas.</li>
+            <li>Centralized model routing, allowlists, Redis caching, failover, and backend swaps (<code>pgvector</code> vs. AgentCore) without touching agents.</li>
+          </ul>
+        </div>
+        <div class="col-item">
+          <h4>What Gateways Cost</h4>
+          <ul class="clean-list">
+            <li>Extra serialization and network hops on interactive streaming hot paths, plus a shared proxy/Redis SPOF.</li>
+            <li>Attribution and telemetry blindness whenever keys collapse to <code>LITELLM_MASTER_KEY</code>, spend logs disable, or OTEL init fails (<code>TelemetryMiddleware</code> unregistered; <code>ObservabilityFacade</code> calls <code>setup_*</code> vs. <code>OpenTelemetryProvider._setup_*</code>).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION U3 -->
+  <!-- ===================================================================== -->
+  <section class="sec-s" id="u3">
+    <div class="sec-kicker">U3 &middot; Unified Architecture</div>
+    <h2>Put Both Platforms Together &mdash; Shared Control vs. Separate Execution</h2>
+
+    <p class="measure">
+      Combining an interactive chat fleet and an autonomous background coding fleet means sharing cross-cutting governance (model routing, memory infrastructure, governed tools, spend ledgers, and OTLP telemetry) <strong>behind a strict cryptographic <code>workload_type</code> boundary</strong>&mdash;without merging interactive chat runtime pods with long-lived untrusted-code sandboxes.
+    </p>
+
+    <figure>
+      <div class="fig-title">Unified gateway and metering plane isolates interactive chat latency from untrusted coding sandboxes</div>
+      <img src="assets/diagrams/u1_fig3.png" alt="Figure 3 — Unified Shared Control &amp; Gateway Plane with Isolated Execution Planes">
+      <figcaption><strong>Figure 3 (U3):</strong> Unified enterprise gateway control plane enforcing QOS pools, strict <code>user:</code> vs. <code>repo:</code> memory ACLs, centralized OAuth SaaS MCP tools, and synchronous USD metering across separate execution planes.<span class="zoom-hint">Click diagram to inspect full-size &middot; Esc to close</span></figcaption>
+    </figure>
+
+    <h3>1. Shared Gateways vs. Separate Execution Planes (Architecture Summary)</h3>
+
+    <div class="four-col">
+      <div class="col-item-accent">
+        <div class="col-tag">Shared &middot; Gateway</div>
+        <div class="col-name">Unified LLM Gateway</div>
+        <p class="col-desc">QOS P0 interactive chat vs. P1 batch coding pools; OpenAI <code>/v1</code> + native Anthropic/Bedrock pass-through; per-workload virtual keys.</p>
+      </div>
+      <div class="col-item-accent">
+        <div class="col-tag">Shared &middot; Gateway</div>
+        <div class="col-name">Unified Memory Gateway</div>
+        <p class="col-desc">Shared storage with hard <code>user:&#123;id&#125;</code> vs. <code>repo:&#123;org/repo&#125;</code> ACLs, temporal/semantic search, and repo-ingest sanitization.</p>
+      </div>
+      <div class="col-item-accent">
+        <div class="col-tag">Shared &middot; Gateway</div>
+        <div class="col-name">Retrieval &amp; SaaS MCP</div>
+        <p class="col-desc">Bedrock KB search (removing <code>boto3</code> bypasses) + governed Jira/Linear/Slack/Billing tools with central OAuth vault.</p>
+      </div>
+      <div class="col-item-accent">
+        <div class="col-tag">Shared &middot; Control</div>
+        <div class="col-name">Spend Ledger &amp; OTEL</div>
+        <p class="col-desc">Synchronous USD metering by <code>&#123;workload, team_id, user_id, task_id&#125;</code>, pre-flight quota reservation, W3C OTLP traces.</p>
+      </div>
+    </div>
+
+    <div class="two-col" style="margin-bottom: 24px;">
+      <div class="col-item">
+        <div class="col-tag slate">Separate Plane A &middot; Interactive Chat</div>
+        <div class="col-name">Stateless SSE Request-Response Pods</div>
+        <p class="col-desc">CloudFront &rarr; ALB &rarr; per-request <code>Agent</code> pods (fixing singleton RAM leak), <code>30&ndash;60s</code> turn SLO, curated read/RAG tools, end-user Cognito OIDC pass-through, zero direct AWS DB/model IAM.</p>
+      </div>
+      <div class="col-item-teal">
+        <div class="col-tag teal">Separate Plane B &middot; Background Coding (ABCA)</div>
+        <div class="col-name">Durable Orchestrator &amp; 8 h Sandboxes</div>
+        <p class="col-desc"><code>createTaskCore</code> intake, <code>9h</code> Durable Lambda + FIFO queue, <code>8h</code> isolated sandboxes (<code>TCP 443</code> + <code>DnsFirewall BLOCK</code>), out-of-env token broker, local <code>git</code>/<code>bash</code>/<code>mise</code> (<code>1,800s</code>), Cedar policy, <code>ensure_pr</code>.</p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:20%">Plane</th>
+            <th style="width:24%">Capability</th>
+            <th style="width:56%">Architectural Decision &amp; Ownership</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Shared Gateways &amp; Governance</td>
+            <td><strong>LLM Gateway</strong></td>
+            <td><strong>SHARE</strong> routing, Guardrails, and failover behind strict <strong>QOS pools</strong> (P0 low-latency chat vs. P1 throttled coding), dual OpenAI + native Anthropic/Bedrock pass-through, and distinct per-workload virtual keys (eliminating shared <code>LITELLM_MASTER_KEY</code>).</td>
+          </tr>
+          <tr>
+            <td>Shared Gateways &amp; Governance</td>
+            <td><strong>Memory Gateway</strong></td>
+            <td><strong>SHARE</strong> storage/indexing behind <strong>hard namespace isolation</strong>: <code>user:&#123;id&#125;</code> private chat vs. <code>repo:&#123;org/repo&#125;</code> team engineering context&mdash;noting ABCA's repo-less <code>#248</code> tasks (<span class="file">agent/src/memory.py#L59</span>) already write <code>user:&#123;user_id&#125;</code>, making <code>workload_type</code>/ACL isolation mandatory.</td>
+          </tr>
+          <tr>
+            <td>Shared Gateways &amp; Governance</td>
+            <td><strong>Retrieval &amp; Tool Gateway</strong></td>
+            <td><strong>SHARE</strong> vector KB retrieval (eliminating direct <code>boto3</code>/model bypasses in <code>kb_tool.py</code>, <code>strands_glue_athena</code>, and <code>jira_agent.py</code>) and governed SaaS MCP tools backed by a central OAuth vault so SaaS secrets never touch coding sandboxes.</td>
+          </tr>
+          <tr>
+            <td>Shared Gateways &amp; Governance</td>
+            <td><strong>Metering, Budgets &amp; OTEL</strong></td>
+            <td><strong>SHARE</strong> synchronous per-call USD metering keyed by <code>&#123;workload_type, team_id, user_id, task_id/session_id&#125;</code>, feeding pre-flight reservations + hard monthly cutoffs across both fleets alongside unified W3C trace propagation.</td>
+          </tr>
+          <tr>
+            <td>Separate Planes</td>
+            <td><strong>Interactive Chat Plane</strong></td>
+            <td><strong>KEEP SEPARATE:</strong> Sync HTTP/SSE ingress, stateless per-request pods, tight <code>30&ndash;60s</code> turn SLO, read/RAG tool surface, human Cognito JWT flow.</td>
+          </tr>
+          <tr>
+            <td>Separate Planes</td>
+            <td><strong>Background Coding Plane</strong></td>
+            <td><strong>KEEP SEPARATE:</strong> Pre-compute repo/budget admission, <code>9h</code> Durable Orchestrator, FIFO queue, <code>8h</code> isolated compute (<code>TCP 443</code> + <code>DnsFirewall BLOCK</code>), local filesystem/<code>mise</code> test loop, Cedar gate, <code>ensure_pr</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-sub">
+      <h3>2. What ABCA Gains from Figure 2 Gateways &mdash; and What Is Hard</h3>
+      <div class="two-col">
+        <div class="col-item-accent">
+          <h4>Three Concrete Gains for ABCA</h4>
+          <ol class="clean-list">
+            <li><strong>Real-Time Spend Reservations:</strong> Replaces hours-delayed CUR STS tags (<span class="file">bedrock_creds_helper.py</span>) and the post-terminal <code>budget-rollup.ts</code> race with synchronous per-call USD cutoffs.</li>
+            <li><strong>Zero Direct Bedrock IAM in Untrusted Code:</strong> Removes <code>bedrock:InvokeModel*</code> from sandbox compute/session roles so repo scripts cannot invoke Bedrock directly or evade Guardrails.</li>
+            <li><strong>Centralized Memory &amp; SaaS Governance:</strong> Retires custom memory plumbing (<span class="file">context-hydration.ts</span> + <span class="file">memory.py</span>) and keeps Linear/Jira/OAuth tokens off compute workers.</li>
+          </ol>
+        </div>
+        <div class="col-item">
+          <h4>Four Hard Engineering Challenges</h4>
+          <ol class="clean-list">
+            <li><strong>Claude Code Protocol Coupling:</strong> <code>CLAUDE_CODE_USE_BEDROCK=1</code> depends on Bedrock cache headers, Anthropic tool schemas, thinking blocks, and exact usage tokens for SDK <code>max_budget_usd</code>&mdash;requiring lossless Anthropic/Bedrock pass-through.</li>
+            <li><strong>8 h Sandbox Auth Without Human JWTs:</strong> Runs outlive user JWTs and scrub env vars before tests; needs an <strong>out-of-env local credential broker</strong> vending short, task-scoped tokens unreachable by repo <code>Bash</code>.</li>
+            <li><strong>Local Workspace Tools Stay Local:</strong> High-frequency <code>Read</code>/<code>Edit</code>/<code>git</code>/<code>1,800s</code> <code>mise</code> verification loops cannot cross HTTP MCP gateways.</li>
+            <li><strong>Memory Semantics &amp; Trust Divergence:</strong> Private <code>user:&#123;id&#125;</code> chat history differs from shared <code>repo:&#123;org/repo&#125;</code> knowledge mined near untrusted issue/PR text.</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+
+    <blockquote class="pull-quote">
+      <p>Consolidating gateways without isolating QOS pools and cryptographic workload identity turns a single coding burst&mdash;or a single poisoned README&mdash;into a platform-wide outage or privilege breach.</p>
+    </blockquote>
+
+    <div class="sec-sub">
+      <h3>3. The Two Biggest Risks of Sharing</h3>
+      <div class="accent-note danger">
+        <div class="accent-note-title">Risk 1 &mdash; Cross-Workload Noisy-Neighbor Saturation &amp; Shared Key / SPOF Blast Radius</div>
+        <p><strong>Failure mechanism:</strong> Background coding bursts send <code>100K</code>-token prompts and long retry loops that exhaust shared Bedrock TPM/RPM quotas, saturate LiteLLM pods/Redis limiters, and degrade interactive chat TTFT&mdash;or let one proxy fault halt both fleets. Today's Terraform setup worsens this by sharing a single <code>LITELLM_MASTER_KEY</code> across agents (<span class="file">agent-secret.tf</span>) with <code>disable_spend_logs: true</code>.</p>
+        <p><strong>Required controls:</strong> Separate P0 (chat) vs. P1 (coding) QOS capacity pools, distinct per-workload virtual keys with independent rate limits, and Orchestrator backpressure (<code>QUEUED</code> holding) when gateway headroom tightens.</p>
+      </div>
+
+      <div class="accent-note warn">
+        <div class="accent-note-title">Risk 2 &mdash; Trust-Boundary &amp; Privilege Collapse Between Interactive Humans and Untrusted-Code Sandboxes</div>
+        <p><strong>Failure mechanism:</strong> Chat executes vetted tools under live human Cognito auth; ABCA clones repositories containing untrusted <code>README</code>s, <code>.claude/</code> configs, install hooks, and issue text exposed to prompt injection. Sharing Memory or Tool Gateways without strict workload identity lets a prompt-injected build exfiltrate human chat memory/SaaS privileges or poison shared engineering knowledge.</p>
+        <p><strong>Required controls:</strong> Cryptographic <code>workload_type = (chat | coding_sandbox)</code> attestation checked on every gateway call, strict <code>user:&#123;id&#125;</code> vs. <code>repo:&#123;org/repo&#125;</code> ACL enforcement (blocking cross-scope access and repo-less collision), out-of-env brokered sandbox tokens, and flipping <span class="file">cdk/src/stacks/agent.ts#L572</span> <code>DnsFirewall</code> from <code>observationMode: true</code> (<code>ALERT</code>) to <code>false</code> (<code>BLOCK</code>).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FULL-BLEED AUDIT LOG BAND -->
+  <!-- ===================================================================== -->
+  <section class="audit-band" id="verified">
+    <div class="sec-kicker">Human Audit Note</div>
+    <h2>What I Verified Myself (Update 1 Audit Log)</h2>
+    <p class="band-intro">Direct source verification and rejected AI assumptions across both repositories before finalizing Update 1.</p>
+    <div class="audit-grid">
+      <div class="audit-item">
+        <h3>Checked design docs vs. CDK implementation in ABCA</h3>
+        <p>Confirmed <span class="file">docs/design/ORCHESTRATOR.md</span>'s hourly submit cap is not implemented in <code>cdk/src</code>, while <code>UserConcurrencyTable</code> defaults to <code>10</code> active tasks (<span class="file">cdk/src/constructs/task-orchestrator.ts</span>) rather than <span class="file">cdk/src/handlers/shared/orchestrator.ts</span>'s fallback <code>3</code>. Audited <span class="file">cdk/src/handlers/reconcile-concurrency.ts#L40-L48</span> and caught the missing <code>AWAITING_APPROVAL</code> status dropping paused slots on every <code>15m</code> cron tick (<code>0&ndash;15m</code> after pause); verified <span class="file">cdk/src/stacks/agent.ts#L572</span> deploys <code>DnsFirewall</code> in <code>observationMode: true</code>.</p>
+      </div>
+      <div class="audit-item">
+        <h3>Corrected PR, session-scoping &amp; start-retry claims</h3>
+        <p>Rejected the assumption that <span class="file">agent/src/post_hooks.py#L711-L729</span> (<code>ensure_pr</code>) always opens the PR (lines 711&ndash;729 adopt an existing agent-created PR first); clarified <span class="file">agent/src/aws_session.py</span> fails closed only when <code>AGENT_SESSION_ROLE_ARN</code> is set; and separated <code>startSessionWithRetry</code>'s single in-step retry from <code>lambda-microvm</code> disabling durable retries with conditional start receipts (<span class="file">cdk/src/handlers/orchestrate-task.ts#L398-L400</span>).</p>
+      </div>
+      <div class="audit-item">
+        <h3>Verified Figure 2 vs. actual Agentic Platform code</h3>
+        <p>Inspected <span class="file">agentic_chat_agent.py</span> against Figure 2 and found zero calls to <code>MemoryGatewayClient</code> or <code>RetrievalGatewayClient</code>, an unused <span class="file">agentic_chat_prompt.py</span> (hardcoded <code>SONNET</code> with no system prompt), a module-level singleton leaking previous callers' messages in RAM (crashing at <code>L52</code>/<code>L71</code> on <code>None</code> text), and <code>AuthMiddleware</code> throwing <code>AttributeError</code> on Cognito ID tokens (<code>client_id</code> missing).</p>
+      </div>
+      <div class="audit-item">
+        <h3>Refined bypass, DDB stream, heartbeat &amp; telemetry mechanics</h3>
+        <p>Distinguished direct <code>boto3</code> tool bypasses (<span class="file">kb_tool.py</span>, <span class="file">bedrock_kb_mcp_server/server.py</span>, <span class="file">athena_tools.py</span>, <span class="file">glue_tools.py</span>) from Strands direct models (<span class="file">jira_agent.py</span> <code>BedrockModel</code>, <span class="file">agent_service.py</span> <code>model=model_id</code>); caught that <code>TaskTable</code>'s stream feeds <span class="file">cdk/src/handlers/orchestration-reconciler.ts#L1845</span> (calling <span class="file">budget-rollup.ts</span>); verified <code>agent-heartbeat.ts</code> (<code>240s</code> stale vs. <code>360s</code> missing) and ECS polling (<code>1/5/3</code> rules); and verified <code>ObservabilityFacade</code> mismatches <code>OpenTelemetryProvider._setup_*</code>.</p>
+      </div>
+    </div>
+  </section>
+
+
+<nav class="doc-pager" aria-label="Report Sequence">
+  <a class="doc-pager-link" href="index.html">
+    <span class="doc-pager-kicker">&larr; Home Portal</span>
+    <span class="doc-pager-title">Overview &amp; Verification Ledger</span>
+  </a>
+  <a class="doc-pager-link is-next" href="update-2.html">
+    <span class="doc-pager-kicker">Update 2 · Extend &rarr;</span>
+    <span class="doc-pager-title">E1 Dependencies + E5 HITL + P2 Replay</span>
+  </a>
+</nav>
+</main>
+
+<div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-labelledby="zoomCaption">
+  <div class="zoom-toolbar">
+    <div class="zoom-caption" id="zoomCaption">Architecture Diagram</div>
+    <div class="zoom-actions">
+      <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Zoom out">-</button>
+      <button type="button" class="zoom-btn" id="zoomResetBtn">100%</button>
+      <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
+      <button type="button" class="zoom-btn" id="zoomCloseBtn">Close (Esc)</button>
+    </div>
+  </div>
+  <div class="zoom-stage" id="zoomStage">
+    <img id="zoomImg" alt="">
+  </div>
+</div>
+<script>
+(function () {
+  var modal = document.getElementById('zoomModal');
+  var zoomImg = document.getElementById('zoomImg');
+  var caption = document.getElementById('zoomCaption');
+  var stage = document.getElementById('zoomStage');
+  var scale = 1;
+  var opener = null;
+
+  function applyScale() {
+    zoomImg.style.width = scale === 1 ? '' : Math.round(scale * 100) + '%';
+    zoomImg.style.maxWidth = scale === 1 ? '96vw' : 'none';
+    document.getElementById('zoomResetBtn').textContent = Math.round(scale * 100) + '%';
+  }
+
+  function closeModal() {
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+    zoomImg.removeAttribute('src');
+    if (opener && opener.focus) opener.focus();
+  }
+
+  document.querySelectorAll('figure img').forEach(function (img) {
+    img.setAttribute('tabindex', '0');
+    img.setAttribute('role', 'button');
+    img.addEventListener('click', function () {
+      opener = img;
+      scale = 1;
+      zoomImg.src = img.src;
+      zoomImg.alt = img.alt || 'Diagram preview';
+      var fig = img.closest('figure');
+      var cap = fig ? fig.querySelector('figcaption') : null;
+      caption.textContent = cap ? cap.textContent.trim() : (img.alt || 'Architecture Diagram');
+      applyScale();
+      modal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('zoomCloseBtn').focus();
+    });
+    img.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        img.click();
+      }
+    });
+  });
+
+  document.getElementById('zoomInBtn').addEventListener('click', function () {
+    scale = Math.min(2.5, +(scale + 0.25).toFixed(2));
+    applyScale();
+  });
+  document.getElementById('zoomOutBtn').addEventListener('click', function () {
+    scale = Math.max(0.75, +(scale - 0.25).toFixed(2));
+    applyScale();
+  });
+  document.getElementById('zoomResetBtn').addEventListener('click', function () {
+    scale = 1;
+    applyScale();
+  });
+  document.getElementById('zoomCloseBtn').addEventListener('click', closeModal);
+  stage.addEventListener('click', function (ev) {
+    if (ev.target === stage) closeModal();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (!modal.classList.contains('is-open')) return;
+    if (ev.key === 'Escape') closeModal();
+    if (ev.key === '+' || ev.key === '=') {
+      scale = Math.min(2.5, +(scale + 0.25).toFixed(2));
+      applyScale();
+    }
+    if (ev.key === '-') {
+      scale = Math.max(0.75, +(scale - 0.25).toFixed(2));
+      applyScale();
+    }
+  });
+})();
+</script>
+
+</body>
+</html>

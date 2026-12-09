@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physarum Software — Take-Home Assignment · Update 2: Extending the Agent Platforms (E1 + E5 + P2)</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231D4ED8'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23FFFFFF' font-family='system-ui,-apple-system,sans-serif' font-weight='700' font-size='36'%3EP%3C/text%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Update 2 — Extending the Platforms (E1 + E5 + P2) | Physarum Take-Home">
+<meta property="og:description" content="Tradeoff-driven architecture, API/DB deltas, and 25 (+5 real-ABCA differential) passing TS &amp; Python tests.">
+<meta property="og:url" content="https://anupp29.github.io/agent-platforms-takehome/update-2.html">
+
+<style>
+/*
+ * Editorial Engineering & Cloud Platform Architecture Brief (Exact Update 1 Theme)
+ * Palette: Crisp Gallery White (#FFFFFF) + Cobalt Blue (#1D4ED8) / Deep Royal Navy (#1E3A8A) + Soft Ice-Blue Band (#F0F6FF)
+ * Fonts: IBM Plex Sans (display & body), IBM Plex Serif italic (pull quote), IBM Plex Mono (code, symbols, headers)
+ */
+:root {
+  --paper: #FFFFFF;
+  --band: #F0F6FF;
+  --ink: #0F172A;
+  --ink2: #1E293B;
+  --mute: #475569;
+  --hair: #CBD5E1;
+  --hair-soft: #E2E8F0;
+  --accent: #1D4ED8;
+  --accent-text: #1E3A8A;
+  --accent-2: #0284C7;
+  --accent-2-text: #0C4A6E;
+  --warn-accent: #B45309;
+  --danger-accent: #B91C1C;
+  --pad-x: clamp(24px, 9.5vw, 112px);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 15.5px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 56px var(--pad-x) 84px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+main { width: 100%; }
+
+.kicker {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 12px;
+}
+
+h1 {
+  font-size: clamp(32px, 3.8vw, 48px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+  margin: 0 0 16px;
+  text-wrap: pretty;
+  max-width: 28ch;
+}
+
+.deck {
+  font-size: 17.5px;
+  line-height: 1.55;
+  color: var(--ink2);
+  margin: 0 0 22px;
+  max-width: 74ch;
+  text-wrap: pretty;
+}
+
+h2 {
+  font-size: clamp(23px, 2.4vw, 30px);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
+  color: var(--accent-text);
+  margin: 0 0 14px;
+  text-wrap: pretty;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.32;
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+
+h4 {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--accent-text);
+  margin: 0 0 10px;
+}
+
+p {
+  margin: 0 0 14px;
+  color: var(--ink2);
+  max-width: 76ch;
+}
+
+.measure { max-width: 76ch; }
+
+code, .file {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.85em;
+  color: var(--accent-text);
+  background: #EFF6FF;
+  padding: 1px 5px;
+  border-radius: 3px;
+  overflow-wrap: anywhere;
+}
+
+.file { font-weight: 500; }
+
+pre {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  background: #F8FAFC;
+  color: var(--ink);
+  border: 1px solid var(--hair-soft);
+  border-left: 3px solid var(--accent);
+  padding: 14px 16px;
+  margin: 14px 0 20px;
+  overflow-x: auto;
+}
+
+pre code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+}
+
+/* Hero & Metadata */
+.hero {
+  border-top: 4px solid var(--accent);
+  padding-top: 26px;
+}
+
+.meta-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  color: var(--mute);
+  margin: 0 0 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hair-soft);
+}
+
+.meta-line span strong { color: var(--ink); font-weight: 600; }
+
+.lead-note {
+  border-left: 3px solid var(--accent);
+  padding: 10px 0 10px 18px;
+  margin: 0 0 24px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink2);
+  max-width: 82ch;
+}
+
+.lead-note strong { color: var(--accent-text); }
+
+.rationale-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 36px;
+  margin: 0 0 26px;
+  padding-top: 18px;
+  border-top: 1px solid var(--hair);
+}
+
+.rationale-item h4 {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.rationale-item p {
+  font-size: 13.8px;
+  line-height: 1.52;
+  margin: 0;
+}
+
+.metric-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+  padding: 20px 0;
+  margin: 0 0 24px;
+}
+
+.metric-val {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--accent-text);
+  margin-bottom: 6px;
+}
+
+.metric-desc {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--mute);
+  margin: 0;
+}
+
+/* Editorial Table of Contents */
+.toc {
+  padding: 16px 0 18px;
+  border-bottom: 1px solid var(--hair);
+}
+
+.toc-title {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+
+.toc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 36px;
+}
+
+.toc a {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 3px 0;
+}
+
+.toc a:hover { color: var(--accent); text-decoration: underline; }
+
+.toc a.toc-sub {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--mute);
+  padding-left: 14px;
+  border-left: 2px solid var(--hair-soft);
+  margin-left: 2px;
+}
+
+.toc a.toc-sub:hover { color: var(--accent); border-left-color: var(--accent); }
+
+/* Sections */
+.sec-s {
+  margin-top: 58px;
+  padding-top: 26px;
+  border-top: 2px solid var(--accent);
+}
+
+.sec-kicker {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 6px;
+}
+
+.sec-sub {
+  margin-top: 34px;
+  padding-top: 20px;
+  border-top: 1px solid var(--hair);
+}
+
+.goal-line {
+  border-left: 3px solid var(--accent);
+  padding: 9px 0 9px 16px;
+  margin: 14px 0 24px;
+  font-size: 14.5px;
+  color: var(--ink2);
+  max-width: 82ch;
+}
+
+.goal-line strong {
+  color: var(--accent-text);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-right: 6px;
+}
+
+/* Figures */
+figure {
+  margin: 24px 0 32px;
+  padding: 0;
+  width: 100%;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0;
+  border-top: 1px solid var(--hair);
+  border-bottom: 1px solid var(--hair);
+}
+
+figcaption {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--mute);
+  margin-top: 10px;
+  max-width: 84ch;
+}
+
+/* Lists */
+ul.clean-list {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+ul.clean-list li {
+  position: relative;
+  padding-left: 20px;
+  margin-bottom: 11px;
+  color: var(--ink2);
+  max-width: 82ch;
+}
+
+ul.clean-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+}
+
+/* Code header bar */
+.code-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+  margin-bottom: 6px;
+}
+
+.code-badge {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #0F766E;
+}
+
+/* Open Tables */
+.table-wrap { width: 100%; margin: 18px 0 14px; overflow: visible; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.52; }
+thead th {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent-text);
+  border-bottom: 2px solid var(--accent);
+  padding: 10px 14px 10px 0;
+  vertical-align: bottom;
+}
+tbody td {
+  padding: 13px 14px 13px 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: top;
+  color: var(--ink2);
+}
+tbody td:first-child { font-weight: 600; color: var(--ink); width: 20%; }
+
+/* Pull Quote */
+.pull-quote {
+  margin: 36px 0;
+  padding: 18px 0 18px 24px;
+  border-left: 4px solid var(--accent);
+  max-width: 70ch;
+}
+.pull-quote p {
+  font-family: 'IBM Plex Serif', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(19px, 2.1vw, 24px);
+  line-height: 1.38;
+  color: var(--accent-text);
+  margin: 0;
+  max-width: none;
+}
+
+/* Full-Bleed Audit Band */
+.audit-band {
+  margin-top: 60px;
+  margin-inline: calc(-1 * var(--pad-x));
+  padding: 40px var(--pad-x) 46px;
+  background: var(--band);
+  border-top: 2px solid var(--accent);
+  border-bottom: 1px solid var(--hair);
+}
+.audit-band h2 { color: var(--accent-text); margin-bottom: 8px; }
+.audit-band .band-intro { font-size: 14.5px; color: var(--mute); margin-bottom: 22px; max-width: 76ch; }
+.audit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 32px;
+}
+.audit-item { border-top: 1px solid var(--hair); padding-top: 14px; }
+.audit-item h3 { font-size: 15px; color: var(--accent-text); margin-bottom: 8px; }
+.audit-item p { font-size: 13.8px; line-height: 1.56; margin: 0; }
+
+@media screen and (max-width: 860px) {
+  .metric-strip, .rationale-grid, .toc-grid, .audit-grid { grid-template-columns: 1fr; }
+  .table-wrap { overflow-x: auto; }
+}
+
+@media print {
+  @page { size: A4; margin: 11mm 9mm; background: var(--paper, #fff); }
+  :root { --pad-x: 3mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 13px; line-height: 1.5; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  * { overflow: visible !important; }
+  .sec-s { margin-top: 26px !important; padding-top: 16px !important; }
+  .sec-sub { margin-top: 18px !important; padding-top: 12px !important; }
+  table { display: table !important; width: 100% !important; font-size: 11.5px; }
+  thead { display: table-header-group; }
+  th, td { overflow-wrap: break-word; padding: 6px 10px 6px 0 !important; }
+  img { max-width: 100% !important; max-height: 145mm; height: auto; }
+  pre { font-size: 10.5px; padding: 10px 12px; }
+  pre, code, .file { white-space: pre-wrap !important; overflow-wrap: anywhere; }
+  tr, figure, blockquote, pre, .metric-strip, .lead-note, .audit-item { break-inside: avoid; }
+  h1, h2, h3, h4, .sec-kicker, .code-label, .code-head, .band-intro { break-after: avoid; break-inside: avoid; }
+  .audit-band { margin-top: 20px !important; padding: 20px var(--pad-x) 24px !important; }
+  .audit-band .band-intro { margin-bottom: 12px !important; font-size: 12.5px !important; }
+  .audit-grid { gap: 14px 20px !important; }
+  .audit-item { padding-top: 10px !important; }
+  .audit-item h3 { font-size: 13px !important; margin-bottom: 4px !important; }
+  .audit-item p { font-size: 11.8px !important; line-height: 1.42 !important; }
+  p { orphans: 3; widows: 3; }
+}
+
+/* GitHub Pages Cross-Report Navigation, Responsive Polish & Diagram Zoom */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  margin: -56px calc(-1 * var(--pad-x)) 34px;
+  padding: 11px var(--pad-x);
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--hair-soft);
+}
+.site-nav-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+.site-brand {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.site-brand::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: var(--accent);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.site-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.site-link {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mute);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.site-link:hover {
+  color: var(--accent-text);
+  background: var(--band);
+}
+.site-link.is-active {
+  color: var(--paper);
+  background: var(--accent);
+  font-weight: 600;
+}
+.site-link-gh {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+  border: 1px solid var(--hair);
+  text-decoration: none;
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: #F8FAFC;
+}
+.site-link-gh:hover {
+  border-color: var(--accent);
+  background: var(--band);
+}
+
+.gh-inline-link {
+  color: var(--accent);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.gh-inline-link:hover { color: var(--accent-text); }
+
+figure img {
+  cursor: zoom-in;
+  transition: box-shadow 0.15s ease;
+}
+figure img:hover {
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+}
+.zoom-hint {
+  display: inline-block;
+  margin-top: 6px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--mute);
+}
+
+.doc-pager {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hair);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+}
+.doc-pager-link {
+  display: block;
+  padding: 14px 16px;
+  border: 1px solid var(--hair);
+  border-radius: 6px;
+  text-decoration: none;
+  background: var(--paper);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.doc-pager-link:hover {
+  border-color: var(--accent);
+  background: var(--band);
+}
+.doc-pager-link.is-next { text-align: right; }
+.doc-pager-kicker {
+  display: block;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+.doc-pager-title {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* Fullscreen Diagram Lightbox */
+.zoom-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: none;
+  flex-direction: column;
+  background: rgba(15, 23, 42, 0.94);
+  color: #F8FAFC;
+}
+.zoom-modal.is-open { display: flex; }
+.zoom-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 18px;
+  background: rgba(15, 23, 42, 0.98);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+.zoom-caption {
+  font-size: 13px;
+  color: #E2E8F0;
+  max-width: 72ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.zoom-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.zoom-btn {
+  appearance: none;
+  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: #1E293B;
+  color: #F8FAFC;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 11px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.zoom-btn:hover { background: var(--accent); border-color: var(--accent); }
+.zoom-stage {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 20px;
+  cursor: zoom-out;
+}
+.zoom-stage img {
+  max-width: 96vw;
+  height: auto;
+  background: #FFFFFF;
+  border-radius: 4px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  transform-origin: top center;
+  cursor: default;
+}
+
+@media screen and (max-width: 860px) {
+  :root { --pad-x: 16px; }
+  body { padding: 20px var(--pad-x) 56px; }
+  .site-nav {
+    position: static;
+    margin: -20px calc(-1 * var(--pad-x)) 22px;
+    padding: 10px var(--pad-x);
+  }
+  .doc-pager { grid-template-columns: 1fr; }
+  .doc-pager-link.is-next { text-align: left; }
+  .table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+  table { min-width: 560px; }
+  pre { font-size: 11.5px; padding: 12px; max-width: 100%; }
+  .audit-band { margin-top: 40px; padding: 28px var(--pad-x) 34px; }
+}
+
+@media print {
+  .site-nav, .doc-pager, .zoom-hint, .zoom-modal { display: none !important; }
+  table { min-width: 0 !important; }
+}
+
+</style>
+</head>
+<body>
+<nav class="site-nav" aria-label="Assignment Navigation">
+  <div class="site-nav-inner">
+    <a class="site-brand" href="index.html">Physarum Take-Home · Anup Patil</a>
+    <div class="site-links">
+      <a class="site-link" href="index.html">Overview</a>
+      <a class="site-link" href="update-1.html">Update 1 · Understand</a>
+      <a class="site-link is-active" href="update-2.html" aria-current="page">Update 2 · Extend</a>
+      <a class="site-link" href="update-3.html">Update 3 · Judge AI</a>
+      <a class="site-link-gh" href="https://github.com/anupp29/agent-platforms-takehome" target="_blank" rel="noopener noreferrer">GitHub Source ↗</a>
+    </div>
+  </div>
+</nav>
+<main>
+
+  <header class="hero">
+    <div class="kicker">Physarum Software &middot; Take-Home Assignment &middot; Update 2</div>
+    <h1>Extending the Agent Platforms: E1 + E5 + P2</h1>
+    <p class="deck">
+      Tradeoff-driven architecture, verified codebase plug-in patches, concrete API/DB schema deltas, failure protections, and locally executed unit tests across <strong>ABCA</strong> and <strong>Agentic Platform</strong>.
+    </p>
+    <div class="meta-line">
+      <span><strong>Scope:</strong> E1 (Required) + E5 (E2&ndash;E6) + P2 (P1/P2/D1/D2)</span>
+      <span><strong>Code Bundle:</strong> <a class="gh-inline-link" href="https://github.com/anupp29/agent-platforms-takehome/tree/main/update2_code" target="_blank" rel="noopener noreferrer">update2_code/</a> (TS + Python + Cedar)</span>
+      <span><strong>Verified Locally:</strong> 11/11 TS + 14/14 Py Pass (25/25), +5 optional tests against real ABCA code</span>
+    </div>
+
+    <div class="lead-note">
+      <strong>Selection &amp; Verification Standard:</strong> Strictly answers one extension from <code>E2&ndash;E6</code> (<code>E5</code>) and one platform topic from <code>P1/P2/D1/D2</code> (<code>P2</code>) alongside required <code>E1</code>. Every file seam, line range, audited bug catch, and companion code module in <code>update2_code/</code> was verified directly against both repositories and tested locally on Node 22 and Python 3.12 (with a Node 20 LTS <code>npx tsx</code> fallback included in <code>update2_code/README.md</code>).
+    </div>
+
+    <div class="lead-note">
+      <strong>In five lines.</strong><br>
+      <strong>E1:</strong> ABCA already validates DAGs, releases children from a stream, uses a claim-first lock and stacks branches for Linear/Jira (<code>orchestration-*.ts</code>). I generalise it to any task: pre-allocated <code>BLOCKED</code> tasks, <code>release_on</code>, a fix for standalone predecessors, and PR webhooks.<br>
+      <strong>E5:</strong> ABCA already has Cedar approval gates; the chat platform has none. I add a digest-bound, single-use approval with state in Postgres so any pod can resume.<br>
+      <strong>P2:</strong> both repos have tracing that is broken or unwired. Fix that, carry one trace id across hops, and replay with tools stubbed.<br>
+      <strong>Changed after review:</strong> the base-branch guard now falls back to <code>main</code> only when the predecessor merged; dangling-edge ids now match ABCA's own validator.<br>
+      <strong>Evidence:</strong> 25 tests pass here. Five more run against ABCA's real modules when <code>ABCA_REPO</code> is set. All other tests use in-memory models written for this submission.
+    </div>
+
+    <div class="rationale-grid">
+      <div class="rationale-item">
+        <h4>Why E5 over E2, E3, E4, E6</h4>
+        <p>Exercises stateless cross-server pause/resume across EKS pods and ABCA MicroVMs, pairs directly with anti-TOCTOU cryptographic digest binding at tool gateways, and fixes live ABCA bugs (<code>reconcile-concurrency.ts</code> slot leak, absent <code>.github/workflows/*</code> Cedar coverage, broad-scope approval gaps).</p>
+      </div>
+      <div class="rationale-item">
+        <h4>Why P2 over P1, D1, D2</h4>
+        <p>Reliability and debuggability precede multi-team scale: resolves four broken telemetry wires on Agentic Platform, clarifies exact deltas beyond ABCA's <code>cli/src/commands/watch.ts</code> and read-only <code>GET /tasks/&#123;id&#125;/replay</code>, and carries <code>&#123;team_id, user_id, cost_usd&#125;</code> per hop for future <code>P1</code> quotas.</p>
+      </div>
+    </div>
+
+    <div class="metric-strip">
+      <div>
+        <div class="metric-val">25 / 25</div>
+        <p class="metric-desc">Zero-dependency unit tests passing in <code>update2_code/</code> (<code>11/11</code> TypeScript + <code>14/14</code> Python) across E1, E5, and P2. Five more differential tests run against ABCA's real modules when <code>ABCA_REPO</code> is set.</p>
+      </div>
+      <div>
+        <div class="metric-val">Already in ABCA</div>
+        <p class="metric-desc">The claim-first release (<code>releasing</code> claimed before <code>createTaskCore</code>, <span class="file">orchestration-release.ts</span> ~L445-610) is existing code. E1 keeps it and adds <code>BLOCKED</code> pre-allocation, <code>release_on</code> and the standalone-predecessor fix.</p>
+      </div>
+      <div>
+        <div class="metric-val">SHA-256</div>
+        <p class="metric-desc">Canonical <code>action_digest</code> (sorted-key compact JSON, RFC 8785-style but not full JCS) + live <code>base_state_hash</code> verified at the executing gateway to defeat TOCTOU tampering and replays.</p>
+      </div>
+    </div>
+
+    <nav class="toc" aria-label="Table of Contents">
+      <div class="toc-title">Contents</div>
+      <div class="toc-grid">
+        <div>
+          <a href="#e1">E1 &mdash; Generalized Task Dependencies (Required)</a>
+          <a href="#e1-tradeoffs" class="toc-sub">Tradeoffs, seams, API/DB deltas, failures &amp; code</a>
+          <a href="#e5">E5 &mdash; Human-in-the-Loop Pause/Resume &amp; Anti-TOCTOU</a>
+          <a href="#e5-tradeoffs" class="toc-sub">Checkpoints, digest binding, expiry &amp; code</a>
+        </div>
+        <div>
+          <a href="#p2">P2 &mdash; End-to-End Request Tracing &amp; Safe Replay</a>
+          <a href="#p2-existing" class="toc-sub">Telemetry fixes, S3 ledger, STUBBED_TOOLS &amp; code</a>
+          <a href="#test-ledger">Verified Code &amp; Test Ledger (25/25 Passing)</a>
+          <a href="#verified" class="toc-sub">What I Verified Myself (Update 2 Audit Log)</a>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION E1 -->
+  <!-- ===================================================================== -->
+  <section class="sec-s" id="e1">
+    <div class="sec-kicker">E1 &middot; Required Extension &middot; Multi-Agent DAG Orchestration (ABCA)</div>
+    <h2>Run Agents One After Another, With Dependencies</h2>
+
+    <div class="goal-line">
+      <strong>Goal:</strong> Generalized DAG execution where Task B (<em>&ldquo;add an API endpoint using the new column&rdquo;</em>) starts from Task A's branch (<em>&ldquo;add the column&rdquo;</em>) for any CLI, API, Linear, or Jira task.
+    </div>
+
+    <figure>
+      <img src="assets/diagrams/u2_fig1.png" alt="Figure 1 (E1) — Generalized Task Dependency DAG, Admission &amp; Idempotent Release">
+      <figcaption><strong>Figure 1 &mdash; E1 Architecture:</strong> Slot-free <code>TaskStatus.BLOCKED</code> admission, standalone predecessor stream fix, expanded GitHub webhook gates, the existing claim-first release (kept), and a base-branch guard that tells a merged predecessor from real drift (refining Box 6&rsquo;s fallback note so merged predecessors fall back to default cleanly while unmerged drift still fails closed).<span class="zoom-hint">Click diagram to inspect full-size &middot; Esc to close</span></figcaption>
+    </figure>
+
+    <h3 id="e1-tradeoffs">1. Tradeoff Selection: Storage, Task Slots &amp; Completion Semantics</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:20%">Design Axis</th>
+            <th style="width:36%">Alternatives Rejected</th>
+            <th style="width:44%">Selected Design &amp; Rationale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Dependency Capture</td>
+            <td><strong>Inline <code>TaskTable</code> array only:</strong> DynamoDB GSIs cannot index list items (scans or custom reverse tables needed).<br><strong>Tickets only (Linear/Jira):</strong> breaks general CLI/API tasks.</td>
+            <td><strong>Generalized <code>OrchestrationTable</code> + <code>TaskStatus.BLOCKED</code>:</strong> reuses <code>orchestration_id</code> PK, <code>sub_issue_id</code> SK, <code>ChildTaskIndex</code> / <code>ChildBranchIndex</code> GSIs, adding <code>graph_source</code> (<code>cli|api|linear|jira</code>).</td>
+          </tr>
+          <tr>
+            <td>Pre-Allocated <code>BLOCKED</code> Task vs. <code>task_id: null</code></td>
+            <td><strong>Returning <code>task_id: null</code>:</strong> breaks <code>bgagent watch/cancel</code> and blocks <code>C --depends-on B</code>.<br><strong><code>SUBMITTED</code> immediately:</strong> consumes concurrency slots while idle.</td>
+            <td><strong>Pre-allocated <code>TaskStatus.BLOCKED</code>:</strong> mirrors <code>PENDING_UPLOADS</code> / <code>QUEUED</code> (<span class="file">task-status.ts#L49-L61</span>)&mdash;assigns ULID upfront with <strong>0 concurrency slots &amp; 0 budget held</strong> until release.</td>
+          </tr>
+          <tr>
+            <td>What &ldquo;A Is Finished&rdquo; Means (<code>release_on</code>)</td>
+            <td>Fixed <code>merged</code> slows automation for days behind human review; fixed <code>pr_opened</code> risks building B onto broken migrations.</td>
+            <td><strong>Explicit <code>pr_opened</code> (default) | <code>checks_green</code> (migrations) | <code>merged</code>:</strong> <code>pr_opened</code> / <code>checks_green</code> stack on <code>origin/&lt;A.branch&gt;</code> (+ <code>expected_base_sha</code>); diamond (<code>N &ge; 2</code>) branches off default + merges <code>[A1..An]</code>; <code>merged</code> resets to <code>main</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-sub">
+      <h3>2. Where It Plugs In (Files &amp; Audited Fixes)</h3>
+      <ul class="clean-list">
+        <li><strong>API/CLI Intake &amp; Batch DAGs</strong> (<span class="file">create-task.ts</span>, <span class="file">create-task-core.ts</span>, <span class="file">cli/src/commands/submit.ts</span>, <span class="file">orchestration-dag.ts</span>): Support <code>depends_on</code> and <code>release_on</code> on <code>POST /v1/tasks</code> plus atomic <code>POST /v1/orchestrations</code> validated synchronously with Kahn's algorithm (<code>validateDag()</code> rejects cycles, dangling edges, duplicates, and cross-repo edges).</li>
+        <li><strong>Audited Fix &mdash; Standalone Predecessors</strong> (<span class="file">orchestration-reconciler.ts#L276-L279</span>): Today <code>parseTerminalTaskRecord()</code> drops any stream record lacking <code>orchestration_id</code>. Conditionally stamp <code>orchestration_id</code> + <code>has_dependents: true</code> on standalone predecessors at child intake and accept records carrying <code>orchestration_id</code> or <code>has_dependents</code>.</li>
+        <li><strong>Audited Fix &mdash; GitHub Webhooks</strong> (<span class="file">cdk/src/handlers/github-webhook.ts#L49-L66</span>, <span class="file">github-webhook-processor.ts</span>): Extend filtering beyond <code>deployment_status</code> / Amplify previews to enqueue <code>check_suite.completed</code> (<code>checks_green</code>) and <code>pull_request.closed</code> (<code>merged</code> vs. unmerged skip) resolved via <code>ChildBranchIndex</code>.</li>
+        <li><strong>Audited Fix &mdash; Strict Checkout Guard</strong> (<span class="file">agent/src/repo.py#L846-L857</span>) &amp; <strong>Parity</strong> (<span class="file">scripts/check-types-sync.ts</span>): For dependent tasks, the existing fallback to <code>HEAD</code> stays only when the predecessor PR is <strong>merged</strong> (squash-merge plus branch delete is the common case, including while the child waits in the queue). A missing or force-pushed predecessor branch that is <em>not</em> merged fails with <code>BASE_BRANCH_DRIFT</code>. The merged check must read live PR state at checkout, not a value cached at release. Also updates <code>cdk</code>, <code>cli</code>, and <code>web</code> mirrored types.</li>
+      </ul>
+    </div>
+
+    <div class="sec-sub">
+      <h3>3. Data &amp; API Shapes + Backwards Compatibility</h3>
+      <pre><code>// POST /v1/tasks (depends_on omitted -&gt; 100% legacy behavior unchanged)
+{ "repo": "org/repo-x", "task": "add API endpoint using the new column", "depends_on": ["01JTASK_0001"], "release_on": "checks_green" }
+
+// Response (202 Accepted while upstream runs; 0 concurrency slots &amp; 0 budget held):
+{ "task_id": "01JTASK_0002", "status": "BLOCKED", "orchestration_id": "adhoc#01JTASK_0001", "release_on": "checks_green" }</code></pre>
+      <p class="measure">
+        <code>TaskTable</code> adds optional <code>depends_on</code>, <code>release_on</code>, <code>has_dependents</code>, <code>strict_base_ref</code>, and <code>expected_base_sha</code>; <code>OrchestrationTable</code> adds <code>graph_source</code>, <code>release_on</code>, <code>verified_head_sha</code>, <code>release_claim_token</code>, <code>blocked_reason</code>, and <code>expires_at</code>. Legacy items without these attributes default cleanly to standalone / <code>'linear'</code> / <code>'pr_opened'</code>.
+      </p>
+    </div>
+
+    <div class="sec-sub">
+      <h3>4. Failures, Abandonment, Cycles, Double-Starts &amp; What Can Go Wrong</h3>
+      <ul class="clean-list">
+        <li><strong>Cycles &amp; Failure Cascades:</strong> Incremental <code>POST /tasks --depends-on</code> references existing immutable tasks (chronological DAG); batch DAGs fail cycles with <code>400</code> before writing. Failed/cancelled tasks or unmerged closed PRs cascade <code>blocked|ready</code> dependents to <code>skipped</code> via <code>computeReconcilePlan()</code>.</li>
+        <li><strong>Abandonment:</strong> Under <code>release_on: 'merged'</code>, PRs never merged past <code>MAX_ORCHESTRATION_WAIT_DAYS</code> (<code>7d</code>) are transitioned cleanly to terminal cancelled/expired state by <span class="file">reconcile-stranded-orchestrations.ts</span>.</li>
+        <li><strong>Double start (existing lock, kept):</strong> ABCA already claims <code>blocked|ready &rarr; releasing</code> on <code>OrchestrationTable</code> (<span class="file">orchestration-release.ts</span> ~L445; status defined at <span class="file">orchestration-store.ts#L57-L60</span>) <em>before</em> <code>createTaskCore()</code>, with <code>${orch_id}#${node_id}</code> as a second idempotency guard. <code>IdempotencyIndex</code> is an eventually consistent GSI, so the conditional claim, not the index, is what stops a double start. E1 does not change this; it applies it to pre-allocated <code>BLOCKED</code> tasks. A failed <code>createTaskCore</code> rolls the claim back to <code>ready</code>; a budget <code>429</code> holds <code>ready</code> without breaking the DAG.</li>
+        <li><strong>Behaviour change to review:</strong> ABCA's current success rule is <code>COMPLETED</code> with <code>build_passed !== false</code>, even if the task opened no branch. Here the <code>pr_opened</code> gate also requires a <code>branch_name</code>, because a dependent cannot stack on nothing. Predecessors that open no PR (read-only or repo-less tasks) therefore fail the gate. This is deliberate and covered by a test that documents the difference.</li>
+      </ul>
+    </div>
+
+    <div class="sec-sub">
+      <div class="code-head">
+        <h3>5. Verified Code Excerpt &mdash; E1 DAG Admission, Release &amp; Base-Branch Guard</h3>
+        <span class="code-badge">7/7 TS + 6/6 Py Tests Pass</span>
+      </div>
+      <pre><code>// update2_code/e1_dependencies/dependency_admission_and_release.ts
+// 1. Pre-allocate task_id in TaskStatus.BLOCKED (0 concurrency slots held) + stamp standalone predecessors
+for (const pred of upstreamRecords) {
+  store.markTaskHasDependents(pred.task_id, orchId); // fixes parseTerminalTaskRecord dropping standalone tasks
+}
+store.putTaskIfAbsent({ task_id: childId, status: 'BLOCKED', orchestration_id: orchId, depends_on: deps, release_on });
+
+// 2. Release. Models ABCA's EXISTING claim-first lock (orchestration-release.ts), not a new mechanism
+export function releaseChildIdempotent(store, orchId, nodeId) {
+  const claimToken = store.nextUlid('CLAIM');
+  const claimed = store.claimRowForRelease(orchId, nodeId, claimToken); // blocked|ready -&gt; releasing BEFORE createTask
+  if (!claimed) return { outcome: 'ALREADY_CLAIMED' };
+
+  const sel = selectBaseBranchStrict({ predecessors, releaseOn: claimed.release_on });
+  const taskId = claimed.child_task_id!;
+  if (!store.tryAcquireConcurrencySlot(task.user_id)) {
+    store.tasks.set(taskId, { ...task, status: 'QUEUED', ...sel });
+    store.markRowReleased(orchId, nodeId, claimToken, taskId);
+    return { outcome: 'QUEUED_CONCURRENCY', task_id: taskId };
+  }
+  store.tasks.set(taskId, { ...task, status: 'SUBMITTED', strict_base_ref: sel.strict_base_ref, ...sel });
+  store.orchestratorLaunches.push(taskId);
+  store.markRowReleased(orchId, nodeId, claimToken, taskId, nextBranch);
+  return { outcome: 'RELEASED', task_id: taskId };
+}
+
+# update2_code/e1_dependencies/repo_strict_base_guard.py (changes repo.py#L846-L857 for dependency children only)
+if strict_base_ref and predecessor_merged:      # live PR state: code is on default, fall back on purpose
+    return BaseCheckoutPlan(base_ref="HEAD", pr_base=None, fallback_used=True, note="predecessor merged")
+if origin_ref_exists and strict_base_ref and expected_base_sha and actual_base_sha != expected_base_sha:
+    raise BaseBranchDriftError("BASE_BRANCH_DRIFT", f"origin/{base_branch} moved past verified SHA")
+if not origin_ref_exists and strict_base_ref:   # missing and NOT merged
+    raise BaseBranchDriftError("BASE_BRANCH_DRIFT", f"origin/{base_branch} is missing and not merged")</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION E5 -->
+  <!-- ===================================================================== -->
+  <section class="sec-s" id="e5">
+    <div class="sec-kicker">E5 &middot; Chosen From E2&ndash;E6 &middot; Cross-Platform Human-in-the-Loop Safety</div>
+    <h2>Ask a Human Before a Risky Action</h2>
+
+    <div class="goal-line">
+      <strong>Goal:</strong> Pause a stateless chat agent before executing an API refund&mdash;or pause ABCA before editing a CI workflow file&mdash;resume safely on another server later, handle abandoned approvals, and cryptographically bind approval to the reviewed action.
+    </div>
+
+    <figure>
+      <img src="assets/diagrams/u2_fig2.png" alt="Figure 2 (E5) — Cross-Pod Stateless Pause/Resume &amp; Cryptographic Anti-TOCTOU Gate">
+      <figcaption><strong>Figure 2 &mdash; E5 Architecture:</strong> Stateless Postgres checkpointing on Agentic Platform, single-use Payment MCP verification with upstream <code>Idempotency-Key</code>, ABCA <code>.github/workflows/*</code> Cedar coverage, strict digest/scope enforcement, and <code>reconcile-concurrency.ts</code> slot leak fix.<span class="zoom-hint">Click diagram to inspect full-size &middot; Esc to close</span></figcaption>
+    </figure>
+
+    <h3 id="e5-tradeoffs">1. Tradeoff Selection: Cross-Server Resume &amp; Action Integrity</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:20%">Design Axis</th>
+            <th style="width:36%">Alternatives Rejected</th>
+            <th style="width:44%">Selected Design &amp; Rationale</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Cross-Server Pause &amp; Resume</td>
+            <td><strong>Pinned pod polling DB:</strong> ALB idle timeouts &amp; EKS rollouts abort paused sessions.<br><strong>MicroVM freeze alone:</strong> works only on <code>lambda-microvm</code>, not stateless chat pods.</td>
+            <td><strong>Durable Session Checkpoints + MicroVM Suspend:</strong> Chat persists messages &amp; pending tool state to Postgres (ending SSE via <code>ApprovalRequiredEvent</code>), resuming on any Pod B; ABCA pairs <code>TaskApprovalsTable</code> with <span class="file">approval-wake.ts</span>.</td>
+          </tr>
+          <tr>
+            <td>Preventing Approval Reuse / Tampering</td>
+            <td><strong>Boolean <code>request_id</code> or broad scope</strong> (<code>all_session</code>, <code>write_path:*</code>): lets prompt-injected turns alter <code>$10 &rarr; $100</code> or swap workflow files after review.</td>
+            <td><strong>Canonical Action Digest + Live Base State Hash + Single-Use <code>CONSUMED</code>:</strong> signs <code>&#123;tool_name, normalized_args, target_resource, base_state_hash&#125;</code>; executing gateway recomputes live digest, checks HMAC, and flips <code>APPROVED &rarr; CONSUMED</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-sub">
+      <h3>2. Where It Plugs In (Files, Audited Bugs &amp; Codebase Fixes)</h3>
+      <ul class="clean-list">
+        <li><strong>Agentic Platform Stateless Resume &amp; Payment MCP Boundary:</strong> Remove module-level singleton <span class="file">agentic_chat_controller.py#L13</span>; enable Postgres checkpointing in <span class="file">langgraph_chat/chat_workflow.py#L44</span>. Add new <code>approval_gateway</code> endpoints enforcing <code>approver_role_required</code> and blocking requester self-approval (<code>403</code>). Enforce <code>verify_and_consume()</code> inside the Payment MCP Gateway, forwarding <code>approval_id</code> as upstream Payment <code>Idempotency-Key</code>.</li>
+        <li><strong>ABCA Missing CI Workflow Rules</strong> (<span class="file">agent/policies/soft_deny.cedar</span>): Neither built-in Cedar policy gates CI workflows today. Because <span class="file">agent/src/policy.py#L1320-L1325</span> routes both <code>Write</code> and <code>Edit</code> through <code>Agent::Action::"write_file"</code>, add both <code>write_ci_workflow</code> (<code>write_file</code>) and <code>bash_modify_ci_workflow</code> (<code>execute_bash</code>) so shell copies/redirections cannot bypass hooks.</li>
+        <li><strong>ABCA Digest Verification &amp; Slot Leak</strong> (<span class="file">hooks.py#L708,L806</span>, <span class="file">approve-task.ts#L101-L210</span>, <span class="file">reconcile-concurrency.ts#L40-L48</span>): Extend <code>hooks.py#L806</code> <code>tool_input_sha256</code> with git <code>base_blob_sha</code> (<code>strict_digest_binding = true</code>), reject broad scopes (<code>400 BROAD_SCOPE_FORBIDDEN</code>) and missing/drifted digests (<code>409 DIGEST_MISMATCH</code>) in <code>approve-task.ts</code>, sync <code>'CONSUMED'</code> via <span class="file">scripts/check-types-sync.ts</span>, and include <code>AWAITING_APPROVAL</code> in <code>reconcile-concurrency.ts</code> so paused slots stop dropping on 15m sweeps.</li>
+      </ul>
+    </div>
+
+    <div class="sec-sub">
+      <h3>3. Stored State &amp; Pause/Resume API Shapes</h3>
+      <pre><code>// Unified Approval Record (Postgres `approvals` / DynamoDB `TaskApprovalsTable`) + Checkpoint
+{
+  "approval_id": "01JREQ_8841", "workload_type": "chat | coding_sandbox", "session_or_task_id": "sess_99",
+  "requester_user_id": "usr_alice", "approver_role_required": "finance_ops | repo_maintainer",
+  "tool_name": "issue_refund | Edit", "action_digest": "sha256:9f86d081...", "base_state_hash": "sha256:e3b0c442...",
+  "status": "PENDING | APPROVED | DENIED | TIMED_OUT | CONSUMED", "expires_at_epoch": 1765209600
+}</code></pre>
+      <ul class="clean-list">
+        <li><strong>Pause &amp; Resume Contract:</strong> Pod A closes SSE after emitting <code>ApprovalRequiredEvent &#123; approval_id, action_digest, preview, expires_at &#125;</code>. Approver posts <code>&#123; expected_action_digest, scope: "this_call" &#125;</code>; conditional SQL/DDB transition mints a short-lived HMAC <code>approval_token</code>, triggering Pod B resume (or <code>wakeMicrovmAfterApproval</code>).</li>
+      </ul>
+    </div>
+
+    <div class="sec-sub">
+      <h3>4. Expiry Backstop, Race Protection &amp; What Can Go Wrong</h3>
+      <ul class="clean-list">
+        <li><strong>Nobody Ever Approves / What Can Go Wrong:</strong> ABCA gate timeouts cap at <code>3,600s</code> (<span class="file">contracts/constants.json#L7-L11</span>), with <span class="file">reconcile-stranded-tasks.ts#L77-L79</span> sweeping abandoned <code>AWAITING_APPROVAL</code> tasks at <code>7,200s</code> to <code>TIMED_OUT</code>. Sweepers transition stale <code>PENDING &rarr; TIMED_OUT</code> rows (failing closed, never auto-approving). Conditional SQL guards resolve approve-vs-expiry races, while live <code>base_state_hash</code> recomputation catches mid-pause order balance or git file drift (<code>403 DIGEST_MISMATCH</code>).</li>
+      </ul>
+    </div>
+
+    <div class="sec-sub">
+      <div class="code-head">
+        <h3>5. Verified Code Excerpt &mdash; E5 Gateway HMAC Binding, Strict Approve, Slot Fix &amp; Cedar Rules</h3>
+        <span class="code-badge">2/2 TS + 4/4 Py Tests Pass</span>
+      </div>
+      <pre><code># update2_code/e5_hitl_approval/approval_digest_and_gateway.py
+def compute_action_digest(*, tool_name: str, normalized_args: dict, target_resource: str, base_state_hash: str) -&gt; str:
+    payload = {"base_state_hash": base_state_hash, "normalized_args": normalized_args,
+               "target_resource": target_resource, "tool_name": tool_name}
+    return "sha256:" + hashlib.sha256(canonical_json(payload).encode("utf-8")).hexdigest()
+
+# Executed ONLY inside PaymentMCPGateway after verifying live order base_state_hash + HMAC token:
+self._store.verify_and_consume(approval_id=approval_id, approval_token=approval_token,
+                               recomputed_digest=recomputed, now_epoch=now_epoch) # APPROVED -&gt; CONSUMED (SQL ACID)
+receipt = {"idempotency_key": approval_id, "order_id": order_id, "refunded_cents": amount_cents}
+
+// update2_code/e5_hitl_approval/approve_task_strict_and_reconciler_fix.ts + workflow_protection.cedar
+if (row.strict_digest_binding) {
+  if (effectiveScope !== 'this_call') return { httpStatus: 400, code: 'BROAD_SCOPE_FORBIDDEN' };
+  if (input.expectedActionDigest !== row.action_digest) return { httpStatus: 409, code: 'DIGEST_MISMATCH' };
+}
+export const RECONCILED_ACTIVE_STATUSES = new Set(['SUBMITTED', 'HYDRATING', 'RUNNING', 'AWAITING_APPROVAL', 'FINALIZING']);
+// Cedar (soft_deny.cedar): @tier("soft") @rule_id("write_ci_workflow") on action == Agent::Action::"write_file" + "execute_bash"</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION P2 -->
+  <!-- ===================================================================== -->
+  <section class="sec-s" id="p2">
+    <div class="sec-kicker">P2 &middot; Chosen From P1/P2/D1/D2 &middot; Distributed Observability &amp; Safe Replay</div>
+    <h2>See One Request Across Services (3:10 pm Debugging &amp; Safe Replay)</h2>
+
+    <div class="goal-line">
+      <strong>Goal:</strong> When a user reports <em>&ldquo;the agent gave a wrong answer at 3:10 pm yesterday&rdquo;</em>, trace the exact request across all hops&mdash;including prompts, memory, tools, versions, and cost&mdash;and replay it safely without side effects.
+    </div>
+
+    <figure>
+      <img src="assets/diagrams/u2_fig3.png" alt="Figure 3 (P2) — End-to-End W3C Traceability, S3 Run Ledger &amp; Safe Stubbed Replay">
+      <figcaption><strong>Figure 3 &mdash; P2 Architecture:</strong> Resolving silent OTel/LiteLLM instrumentation failures, preserving <code>TRACEPARENT</code> safely alongside <code>watch.ts</code> &amp; <code>get-task-replay.ts</code>, capturing PII-scrubbed S3 ledgers, and enforcing fail-closed <code>REPLAY_MODE=STUBBED_TOOLS</code>.<span class="zoom-hint">Click diagram to inspect full-size &middot; Esc to close</span></figcaption>
+    </figure>
+
+    <h3 id="p2-existing">1. What Both Repositories Already Provide vs. Verified Bugs &amp; Missing Capabilities</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:18%">Platform</th>
+            <th style="width:36%">Existing Telemetry, Progress Events &amp; Watch/Replay Tools</th>
+            <th style="width:46%">Audited Defects &amp; Missing Pieces</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Agentic Platform</td>
+            <td><code>TelemetryMiddleware</code>, <code>ObservabilityFacade</code>, <code>OpenTelemetryProvider</code>, <code>RequestContextMiddleware</code> (<code>auth_context_var</code>).</td>
+            <td><strong>1.</strong> <code>TelemetryMiddleware</code> never wired in <span class="file">configure_middleware.py</span>.<br><strong>2.</strong> <code>ObservabilityFacade</code> calls <code>setup_*()</code> while <code>BaseObservabilityProvider</code> defines none &amp; <span class="file">otel_provider.py#L66-L92</span> defines <code>_setup_*()</code>&mdash;throwing silent <code>AttributeError</code>.<br><strong>3.</strong> <span class="file">litellm_gateway_client.py#L36</span> ignores <code>get_auth_token()</code> &amp; Helm sets <code>disable_spend_logs: true</code>.</td>
+          </tr>
+          <tr>
+            <td>ABCA</td>
+            <td><strong>Progress &amp; Watch:</strong> <span class="file">progress_writer.py</span> &rarr; <code>TaskEventsTable</code>; <code>bgagent watch</code> (<span class="file">watch.ts</span> adaptive 500ms&ndash;5s polling).<br><strong>Read-Only Triage:</strong> <span class="file">get-task-replay.ts</span> (<code>5,000</code> ev / <code>5 MiB</code> cap), <span class="file">get-trace-url.ts</span>, <code>bgagent replay</code>, <span class="file">trace.ts</span>, <code>otel_trace_id</code>.</td>
+            <td><strong>1.</strong> <code>otel_trace_id</code> starts inside sandbox rather than W3C <code>traceparent</code> from CLI/APIGW ingress.<br><strong>2.</strong> <span class="file">agent/src/telemetry.py#L286-L310</span> truncates trajectory strings at <code>4000/2000</code> chars.<br><strong>3.</strong> <code>bgagent replay</code> only aggregates existing read-only logs&mdash;no safe re-execution simulator exists.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sec-sub">
+      <h3>2. Per-Hop Telemetry Recorded &amp; Plug-In Fix Locations</h3>
+      <ul class="clean-list">
+        <li><strong>Edge / Ingress</strong> (<span class="file">configure_middleware.py</span>, <span class="file">telemetry_middleware.py</span>; <span class="file">api-client.ts</span>, <span class="file">create-task.ts</span>): Mint/inherit W3C <code>traceparent</code>, <code>x-request-id</code>, <code>user_id</code>, <code>team_id</code>, <code>session_id</code> / <code>task_id</code>, and route status/latency.</li>
+        <li><strong>Agent &amp; Prompt Assembly</strong> (<span class="file">agentic_chat_agent.py</span>; <span class="file">pipeline.py</span>, <span class="file">runner.py#L204-L212</span>): Record <code>agent_git_sha</code>, <code>prompt_template_version</code>, <code>workflow_ref</code>, <code>retrieved_memory_ids[]</code>, <code>memory_snapshot_sha256</code>, and S3 <code>ledger_uri</code>. Preserve <code>TRACEPARENT</code> across child env sanitization while stripping <code>OTEL_PYTHON_*</code> so repo <code>pytest</code> / <code>semgrep</code> stay isolated.</li>
+        <li><strong>Gateways &amp; Tools</strong> (<span class="file">litellm_gateway_client.py</span>, <span class="file">configmap.yaml#L64</span>, <span class="file">memory_gateway_client.py</span>, <span class="file">hooks.py</span>): Forward <code>traceparent</code>, <code>Authorization</code>, <code>x-user-id</code>, <code>x-team-id</code>; enable spend logs; capture <code>model_id</code>, <code>virtual_key_id</code>, tokens, USD, <code>ttft_ms</code>, <code>tool_name</code>, <code>args_sha256</code>, Cedar decision, and output size.</li>
+      </ul>
+    </div>
+
+    <div class="sec-sub">
+      <h3>3. Data &amp; API Shapes (<code>RunTraceIndex</code> &amp; Scrubbed S3 Ledger)</h3>
+      <pre><code>// RunTraceIndex (PK=user_id, SK=created_at_epoch -&gt; O(1) lookup for "yesterday 3:10 pm")
+{ "user_id": "usr_bob", "created_at_epoch": 1765206600, "trace_id": "4bf92f3577b34da6a3ce929d0e0e4736",
+  "agent_git_sha": "9d81c2f", "prompt_version": "v3.2", "cost_usd": 0.014, "ledger_uri": "s3://run-ledger/...jsonl.zst" }</code></pre>
+    </div>
+
+    <div class="sec-sub">
+      <h3>4. Safe Deterministic Replay (<code>REPLAY_MODE=STUBBED_TOOLS</code>) &amp; What Can Go Wrong</h3>
+      <ul class="clean-list">
+        <li><strong>Replaying Yesterday's Failure Safely:</strong> Load pinned prompt version + memory snapshot from KMS S3 (<code>RUN_STARTED</code>, <code>MEMORY_RETRIEVED</code>, <code>TOOL_CALL</code>, <code>LLM_TURN</code>) into an isolated worker carrying <strong>zero write IAM credentials</strong>. <code>ReplayToolRouter</code> serves recorded outputs keyed on <code>(tool_name, args_sha256)</code>, fails closed with <code>REPLAY_TOOL_MISS</code> if a modified prompt triggers any unrecorded call (allowing live read-only lookups solely under explicit <code>--allow-readonly-live</code> allowlisting), and stamps <code>is_replay=true</code> + <code>replay_of_trace_id</code> so metrics stay clean.</li>
+        <li><strong>What Can Go Wrong (PII, 100x Load &amp; Divergence):</strong> Scrub all ledger payloads through <span class="file">output_scanner.py</span>-compatible redaction (AWS <code>AKIA</code>, GitHub tokens, Bearer JWTs, card numbers) under KMS + <code>30&ndash;90d</code> retention; protect chat TTFT with non-blocking <code>BatchSpanProcessor</code> drop queues + async S3 buffering; reject unrecorded mutations via fail-closed allowlisting.</li>
+      </ul>
+
+      <blockquote class="pull-quote">
+        <p>Safe replay is an IAM and tool-router boundary, not a prompt instruction: mutating tools must hold zero write credentials and fail closed on any unrecorded call.</p>
+      </blockquote>
+    </div>
+
+    <div class="sec-sub">
+      <div class="code-head">
+        <h3>5. Verified Code Excerpt &mdash; P2 Fixed Observability Facade, Safe Env Propagation &amp; Replay Router</h3>
+        <span class="code-badge">2/2 TS + 4/4 Py Tests Pass</span>
+      </div>
+      <pre><code># update2_code/p2_observability_replay/otel_trace_and_replay.py
+class FixedObservabilityFacade:
+    def __init__(self, service_name: str, provider: Any) -&gt; None:
+        for hook_name in ("setup_tracing", "setup_metrics", "setup_logging"):
+            if callable(hook := getattr(provider, hook_name, None)):
+                hook() # respects BaseObservabilityProvider without crashing on OpenTelemetryProvider._setup_*
+        self.tracer, self.meter, self.logger = provider.get_tracer(service_name), provider.get_meter(service_name), provider.get_logger(service_name)
+
+class ReplayToolRouter:
+    def invoke(self, tool_name: str, args: dict[str, Any]) -&gt; Any:
+        key = (tool_name, canonical_args_sha256(args))
+        if key in self.recorded_calls: return self.recorded_calls[key]
+        if self.allow_readonly_live and tool_name in self.readonly_tools and tool_name in self.readonly_live_handlers:
+            return self.readonly_live_handlers[tool_name](args)
+        raise ReplaySafetyError("REPLAY_TOOL_MISS", f"Refusing live execution of {tool_name!r} in STUBBED_TOOLS mode")
+
+// update2_code/p2_observability_replay/trace_propagation.ts (keeps TRACEPARENT, strips OTEL_PYTHON_*)
+clean.TRACEPARENT = traceparent; // isolates repo pytest/semgrep subprocesses cleanly without losing trace correlation</code></pre>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- VERIFIED CODE & TEST LEDGER -->
+  <!-- ===================================================================== -->
+  <section class="sec-s" id="test-ledger">
+    <div class="sec-kicker">Verified Tests &middot; update2_code/</div>
+    <h2>Summary of Implemented Code &amp; Local Test Results (25/25 Passing, +5 optional)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:16%">Suite</th>
+            <th style="width:32%">Files (<code>update2_code/</code>)</th>
+            <th style="width:15%">Result</th>
+            <th style="width:37%">Assertions Exercised Locally</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>E1 TypeScript</td>
+            <td><span class="file">dag_planner.ts</span>, <span class="file">dependency_admission_and_release.ts</span>, <span class="file">e1_dependencies.test.ts</span></td>
+            <td><strong>7 / 7 PASS</strong></td>
+            <td>Cycles/cross-repo/dangling checks, diamond stacking, merged predecessor not stacked on, <code>checks_green</code> / <code>merged</code> / unmerged cascade, slot-free <code>A&rarr;B&rarr;C</code>, <code>Promise.all</code> claim race, multi-predecessor standalone diamond join, crash recovery.</td>
+          </tr>
+          <tr>
+            <td>E1 Python</td>
+            <td><span class="file">repo_strict_base_guard.py</span>, <span class="file">test_repo_strict_base.py</span></td>
+            <td><strong>6 / 6 PASS</strong></td>
+            <td>Fails closed with <code>BASE_BRANCH_DRIFT</code> on missing or force-pushed upstream branch; passes on exact SHA match; falls back to default on purpose when the predecessor is merged (branch deleted or moved); still fails when the branch is missing and not merged.</td>
+          </tr>
+          <tr>
+            <td>E1 vs real ABCA (optional)</td>
+            <td><span class="file">e1_vs_real_abca.test.ts</span></td>
+            <td><strong>5 / 5 PASS</strong> with <code>ABCA_REPO</code> set; skipped otherwise</td>
+            <td>Imports ABCA's real <code>orchestration-dag.ts</code>, <code>orchestration-reconcile.ts</code>, <code>orchestration-base-branch.ts</code>. Same layers, same rejection reasons and ids, same release/skip sets, same base-branch shape; one test documents the intentional <code>pr_opened</code> difference.</td>
+          </tr>
+          <tr>
+            <td>E5 Py + TS + Cedar</td>
+            <td><span class="file">approval_digest_and_gateway.py</span>, <span class="file">approve_task_strict_and_reconciler_fix.ts</span>, <span class="file">workflow_protection.cedar</span></td>
+            <td><strong>2 / 2 TS + 4 / 4 Py PASS</strong></td>
+            <td>Pod A &rarr; Pod B SQL checkpoint resume, <code>SELF_APPROVAL_FORBIDDEN</code>, <code>$10&rarr;$100</code> + balance/git blob <code>DIGEST_MISMATCH</code>, <code>CONSUMED</code> replay block, unknown order <code>404</code>, <code>BROAD_SCOPE_FORBIDDEN</code>, <code>AWAITING_APPROVAL</code> slot fix.</td>
+          </tr>
+          <tr>
+            <td>P2 Py + TS</td>
+            <td><span class="file">otel_trace_and_replay.py</span>, <span class="file">trace_propagation.ts</span>, test suites</td>
+            <td><strong>2 / 2 TS + 4 / 4 Py PASS</strong></td>
+            <td>Facade init without <code>setup_*</code> crash, W3C header/attribution flow, PII scrubbing, O(1) 3:10 pm index lookup, fail-closed <code>REPLAY_TOOL_MISS</code>, safe <code>TRACEPARENT</code> subprocess filtering.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- FULL-BLEED AUDIT LOG BAND -->
+  <!-- ===================================================================== -->
+  <section class="audit-band" id="verified">
+    <div class="sec-kicker">Human Audit Note</div>
+    <h2>What I Verified Myself (Update 2 Audit Log)</h2>
+    <p class="band-intro">Direct source audit and corrected AI assumptions across both repositories before finalizing Update 2.</p>
+    <div class="audit-grid">
+      <div class="audit-item">
+        <h3>Verified ABCA's actual replay &amp; watch surface in P2</h3>
+        <p>Inspected <span class="file">cli/src/commands/watch.ts</span> (<code>nextCadence</code> polling <code>TaskEventsTable</code>), <span class="file">get-task-replay.ts</span> (<code>5,000</code> ev / <code>5 MiB</code> cap), <span class="file">get-trace-url.ts</span>, <span class="file">cli/src/commands/replay.ts</span>, and <span class="file">cli/src/commands/trace.ts</span> to accurately separate read-only triage aggregators from missing W3C propagation and safe stubbed replay.</p>
+      </div>
+      <div class="audit-item">
+        <h3>Audited E1 failure traps in the existing code</h3>
+        <p>Found <span class="file">orchestration-reconciler.ts#L276-L279</span> dropping standalone predecessors without <code>orchestration_id</code>, <span class="file">github-webhook.ts#L49-L66</span> dropping <code>pull_request</code> / <code>check_suite</code>, and <span class="file">agent/src/repo.py#L846-L857</span> falling back to default <code>HEAD</code> <em>on purpose</em> for a deleted predecessor branch. <span class="file">orchestration-release.ts</span> (~L445-610) already claims <code>releasing</code> before <code>createTaskCore</code>, so claim-first is existing behaviour that E1 keeps, not something I add.</p>
+      </div>
+      <div class="audit-item">
+        <h3>Ran E1 against ABCA's real modules (found my own mismatch)</h3>
+        <p>A differential test that imports the real <span class="file">orchestration-dag.ts</span> showed my <code>validateDag</code> reported the <em>missing</em> id for a dangling edge, while ABCA reports the node that <em>carries</em> the edge. I changed mine to match, so existing callers see the same ids. The same test file documents the one intended difference (<code>pr_opened</code> needs a branch).</p>
+      </div>
+      <div class="audit-item">
+        <h3>Review fix: base-branch guard regression</h3>
+        <p>My first guard failed on any missing predecessor branch. That would break the common case where the predecessor is squash-merged and its branch deleted while the child waits in the queue. It now falls back to <code>main</code> only when live PR state says the predecessor merged, and has three new tests for that boundary.</p>
+      </div>
+      <div class="audit-item">
+        <h3>Verified E5 hooks, timeouts &amp; Agentic Platform facade</h3>
+        <p>Confirmed <span class="file">hooks.py#L708,L806</span> computes <code>tool_input_sha256</code> without <code>base_blob_sha</code>, confirmed <span class="file">soft_deny.cedar</span> omits <code>.github/workflows/*</code> across <code>write_file</code> (<span class="file">policy.py#L1320-L1325</span>) and <code>execute_bash</code>, separated <code>3,600s</code> gate cap from <code>7,200s</code> stranded sweep (<span class="file">constants.json</span>, <span class="file">reconcile-stranded-tasks.ts#L77-L79</span>), and caught an AI patch calling nonexistent <code>setup_tracer()</code> instead of checking <span class="file">observability_facade.py#L28</span> vs. <span class="file">base_observability_provider.py</span> &amp; <span class="file">otel_provider.py#L66-L92</span>.</p>
+      </div>
+    </div>
+  </section>
+
+
+<nav class="doc-pager" aria-label="Report Sequence">
+  <a class="doc-pager-link" href="update-1.html">
+    <span class="doc-pager-kicker">&larr; Update 1 · Understand</span>
+    <span class="doc-pager-title">ABCA, Agentic Platform &amp; Shared Gateways</span>
+  </a>
+  <a class="doc-pager-link is-next" href="update-3.html">
+    <span class="doc-pager-kicker">Update 3 · Judge AI &rarr;</span>
+    <span class="doc-pager-title">J1 Poller Critique, J2 Security Rewrite &amp; Reflection</span>
+  </a>
+</nav>
+</main>
+
+<div class="zoom-modal" id="zoomModal" role="dialog" aria-modal="true" aria-labelledby="zoomCaption">
+  <div class="zoom-toolbar">
+    <div class="zoom-caption" id="zoomCaption">Architecture Diagram</div>
+    <div class="zoom-actions">
+      <button type="button" class="zoom-btn" id="zoomOutBtn" aria-label="Zoom out">-</button>
+      <button type="button" class="zoom-btn" id="zoomResetBtn">100%</button>
+      <button type="button" class="zoom-btn" id="zoomInBtn" aria-label="Zoom in">+</button>
+      <button type="button" class="zoom-btn" id="zoomCloseBtn">Close (Esc)</button>
+    </div>
+  </div>
+  <div class="zoom-stage" id="zoomStage">
+    <img id="zoomImg" alt="">
+  </div>
+</div>
+<script>
+(function () {
+  var modal = document.getElementById('zoomModal');
+  var zoomImg = document.getElementById('zoomImg');
+  var caption = document.getElementById('zoomCaption');
+  var stage = document.getElementById('zoomStage');
+  var scale = 1;
+  var opener = null;
+
+  function applyScale() {
+    zoomImg.style.width = scale === 1 ? '' : Math.round(scale * 100) + '%';
+    zoomImg.style.maxWidth = scale === 1 ? '96vw' : 'none';
+    document.getElementById('zoomResetBtn').textContent = Math.round(scale * 100) + '%';
+  }
+
+  function closeModal() {
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+    zoomImg.removeAttribute('src');
+    if (opener && opener.focus) opener.focus();
+  }
+
+  document.querySelectorAll('figure img').forEach(function (img) {
+    img.setAttribute('tabindex', '0');
+    img.setAttribute('role', 'button');
+    img.addEventListener('click', function () {
+      opener = img;
+      scale = 1;
+      zoomImg.src = img.src;
+      zoomImg.alt = img.alt || 'Diagram preview';
+      var fig = img.closest('figure');
+      var cap = fig ? fig.querySelector('figcaption') : null;
+      caption.textContent = cap ? cap.textContent.trim() : (img.alt || 'Architecture Diagram');
+      applyScale();
+      modal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      document.getElementById('zoomCloseBtn').focus();
+    });
+    img.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        img.click();
+      }
+    });
+  });
+
+  document.getElementById('zoomInBtn').addEventListener('click', function () {
+    scale = Math.min(2.5, +(scale + 0.25).toFixed(2));
+    applyScale();
+  });
+  document.getElementById('zoomOutBtn').addEventListener('click', function () {
+    scale = Math.max(0.75, +(scale - 0.25).toFixed(2));
+    applyScale();
+  });
+  document.getElementById('zoomResetBtn').addEventListener('click', function () {
+    scale = 1;
+    applyScale();
+  });
+  document.getElementById('zoomCloseBtn').addEventListener('click', closeModal);
+  stage.addEventListener('click', function (ev) {
+    if (ev.target === stage) closeModal();
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (!modal.classList.contains('is-open')) return;
+    if (ev.key === 'Escape') closeModal();
+    if (ev.key === '+' || ev.key === '=') {
+      scale = Math.min(2.5, +(scale + 0.25).toFixed(2));
+      applyScale();
+    }
+    if (ev.key === '-') {
+      scale = Math.max(0.75, +(scale - 0.25).toFixed(2));
+      applyScale();
+    }
+  });
+})();
+</script>
+
+</body>
+</html>
