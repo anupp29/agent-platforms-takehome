@@ -18,7 +18,7 @@ Code-verified architectural analysis, extensions (`E1 + E5 + P2`), AI-solution a
 ### Sanitized AI Chat Logs & Attribution Notes (`chat_logs/`)
 
 - **Per-Update Chat Logs:** [Update 1 (`#1–#16`)](./chat_logs/Chat_Log_Update_1_Understanding_the_Platforms.md) · [Update 2 (`#17–#28`)](./chat_logs/Chat_Log_Update_2_Extending_the_Platforms.md) · [Update 3 & Differential Audit (`#35–#44`)](./chat_logs/Chat_Log_Update_3_Judging_AI_Solutions.md)
-- **Full Session & Attribution Guide:** [Clarified Combined Transcript](./chat_logs/Sanitized_Raw_AI_Chat_Transcript.md) · [Unedited Verbatim Original (`_ORIGINAL`)](./chat_logs/Sanitized_Raw_AI_Chat_Transcript_ORIGINAL.md) · [Engineering Reasoning & Insights Notes](./chat_logs/Engineering_Reasoning_And_Insights_Notes.md)
+- **Full Session & Attribution Guide:** [Complete Chat Transcript](./chat_logs/Sanitized_Raw_AI_Chat_Transcript.md) · [Engineering Reasoning & Insights Notes](./chat_logs/Engineering_Reasoning_And_Insights_Notes.md)
 
 ---
 
@@ -77,7 +77,7 @@ python3 -m unittest discover -s j2_secure_billing_tool -v
 ├── .gitattributes              # Consistent LF line endings across Linux CI & Windows
 ├── .nojekyll                   # Serves static HTML reports directly on GitHub Pages
 ├── assets/diagrams/            # Lossless-optimized PNG figures (u1..u3)
-├── chat_logs/                  # Sanitized AI chat transcripts (U1–U3 splits, clarified + original) & notes
+├── chat_logs/                  # Sanitized AI chat transcripts (U1–U3 splits + combined) & notes
 ├── index.html                  # GitHub Pages landing portal
 ├── update-1.html               # Update 1 (U1–U3) interactive report
 ├── update-2.html               # Update 2 (E1 + E5 + P2) interactive report
