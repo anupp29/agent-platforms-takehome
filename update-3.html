@@ -461,22 +461,29 @@ ol.clean-num li { margin-bottom: 10px; }
 @media print {
   @page { size: A4; margin: 11mm 9mm; background: var(--paper, #fff); }
   :root { --pad-x: 3mm; }
-  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 13px; line-height: 1.5; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 13px; line-height: 1.48; }
   body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
   * { overflow: visible !important; }
-  .sec-s { margin-top: 26px !important; padding-top: 16px !important; }
-  .sec-sub { margin-top: 18px !important; padding-top: 12px !important; }
+  .site-nav, .doc-pager, .zoom-hint, .zoom-modal { display: none !important; }
+  .sec-s { margin-top: 24px !important; padding-top: 14px !important; }
+  .sec-sub { margin-top: 16px !important; padding-top: 10px !important; }
   table { display: table !important; width: 100% !important; font-size: 11.5px; }
   thead { display: table-header-group; }
   th, td { overflow-wrap: break-word; padding: 6px 10px 6px 0 !important; }
   img { max-width: 100% !important; max-height: 145mm; height: auto; }
-  pre { font-size: 10.5px; padding: 10px 12px; }
-  pre, code, .file { white-space: pre-wrap !important; overflow-wrap: anywhere; }
-  tr, figure, blockquote, pre, .metric-strip, .rationale-grid, .reflection-box, .audit-item, .audit-band { break-inside: avoid; }
+  pre, pre.code-white { font-size: 10.5px; padding: 10px 12px; white-space: pre-wrap !important; overflow-wrap: break-word !important; }
+  code, .file { white-space: pre-wrap !important; overflow-wrap: break-word !important; word-break: normal !important; }
+  tr, figure, blockquote, pre, .metric-strip, .rationale-grid, .reflection-box, .audit-item { break-inside: avoid; }
   h1, h2, h3, h4, .sec-kicker, .code-label, .code-head, .band-intro { break-after: avoid; break-inside: avoid; }
+  .audit-band { break-inside: auto !important; page-break-inside: auto !important; margin-top: 18px !important; padding: 16px var(--pad-x) 18px !important; }
+  .audit-band .sec-kicker, .audit-band h2, .audit-band .band-intro { break-after: avoid !important; page-break-after: avoid !important; }
+  .audit-band .band-intro { margin-bottom: 12px !important; font-size: 12.5px !important; }
+  .audit-grid { display: block !important; }
+  .audit-item { padding-top: 9px !important; margin-bottom: 11px !important; }
+  .audit-item h3 { font-size: 13px !important; margin-bottom: 4px !important; }
+  .audit-item p { font-size: 11.8px !important; line-height: 1.42 !important; max-width: none !important; }
+  ol.reflection-list li { font-size: 12px; line-height: 1.38; }
   p { orphans: 3; widows: 3; }
-  pre.code-white { font-size: 10.5px; padding: 10px 12px; }
-  ol.reflection-list li { font-size: 12.2px; line-height: 1.4; }
 }
 
 
@@ -997,7 +1004,7 @@ assert.equal(hasDependencyCycle([{ id: 'A', depends_on: ['B'] }, { id: 'B', depe
 
     <figure>
       <img src="assets/diagrams/u3_fig2.png" alt="J2 Security Boundary Architecture: 6 Critical/High Flaws vs. Zero-Trust Tool Gateway Rewrite" />
-      <figcaption><strong>Figure 2 &mdash; J2 Security Boundary Architecture:</strong> Closing all 6 audited defects (SSRF, committed <code>.env</code> admin key, task-table token persistence, raw header logging, cross-tenant BOLA, and unscrubbed JSON) behind strict origin pinning (<code>^inv_[A-Za-z0-9]{8,32}$</code>), server-derived <code>CallerContext</code>, vaulted read-only credentials, and allowlisted telemetry.<span class="zoom-hint">Click diagram to inspect full-size &middot; Esc to close</span></figcaption>
+      <figcaption><strong>Figure 2 &mdash; J2 Security Boundary Architecture:</strong> Closing all 6 audited defects (SSRF, committed <code>.env</code> admin key, task-table token persistence, raw header logging, cross-tenant BOLA, and unscrubbed JSON) behind strict origin pinning (<code>^inv_[A-Za-z0-9]{8,32}$</code>), server-derived <code>CallerContext</code>, vaulted read-only credentials, and allowlisted telemetry. <em>(Diagram bottom banner reflects the original 6/6 tests prior to adding <code>test_7</code> for fail-closed <code>ValidatedBillingConfig</code> startup checks; live suite runs <strong>7/7 passing</strong>.)</em><span class="zoom-hint">Click diagram to inspect full-size &middot; Esc to close</span></figcaption>
     </figure>
 
     <h3 id="j2-flaws">1. Every Problem Identified &amp; Severity Rating</h3>

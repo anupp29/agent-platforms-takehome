@@ -2,7 +2,7 @@ name: Verify Update 2 & Update 3 Test Suites
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'presentation/**']
   pull_request:
     branches: [main]
 

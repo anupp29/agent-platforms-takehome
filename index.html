@@ -282,6 +282,14 @@ pre code { background: transparent; padding: 0; color: inherit; font-size: inher
   .site-nav { position: static; margin: -20px calc(-1 * var(--pad-x)) 24px; padding: 10px var(--pad-x); }
   .metric-strip { grid-template-columns: 1fr; }
 }
+@media print {
+  @page { size: A4; margin: 12mm 9mm; background: #fff; }
+  :root { --pad-x: 4mm; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 13px; }
+  body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
+  .site-nav, .card-actions { display: none !important; }
+  .report-grid, .audit-grid { grid-template-columns: 1fr; }
+}
 </style>
 </head>
 <body>
@@ -367,7 +375,7 @@ pre code { background: transparent; padding: 0; color: inherit; font-size: inher
 
   <section aria-labelledby="verify-heading">
     <h2 id="verify-heading">Run Verified Suites Locally (Zero Dependencies)</h2>
-    <pre><code># Update 2 Core (11 TypeScript + 14 Python = 25/25 PASS)
+    <pre><code># Update 2 Core (11 TypeScript + 14 Python = 25/25 PASS; use python on Windows instead of python3)
 cd update2_code
 node --experimental-strip-types --test e1_dependencies/e1_dependencies.test.ts e5_hitl_approval/e5_hitl.test.ts p2_observability_replay/p2_trace.test.ts
 python3 -m unittest discover -s e1_dependencies -v
@@ -377,7 +385,7 @@ python3 -m unittest discover -s p2_observability_replay -v
 # Optional: 5/5 Differential Tests Against Real ABCA Modules
 ABCA_REPO=/path/to/sample-autonomous-cloud-coding-agents node --experimental-strip-types --test e1_dependencies/e1_vs_real_abca.test.ts
 
-# Update 3 Core (3 TypeScript + 7 Python = 10/10 PASS; Node 20 LTS supports `npx --yes tsx --test`)
+# Update 3 Core (3 TypeScript + 7 Python = 10/10 PASS; Node 20 LTS supports npx --yes tsx --test)
 cd ../update3_code
 node --experimental-strip-types --test j1_dependency_review/j1_three_tests.test.ts
 python3 -m unittest discover -s j2_secure_billing_tool -v</code></pre>

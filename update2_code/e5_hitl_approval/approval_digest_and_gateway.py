@@ -1,9 +1,9 @@
 """Stateless HITL Checkpoint, Cryptographic Action Digest & Payment MCP Verification (E5).
 
 Demonstrates:
-  1. Canonical deterministic JSON hashing (RFC-8785 subset) over tool name,
-     arguments, target resource, and ``base_state_hash`` (git blob SHA or
-     order state hash) to prevent TOCTOU mutations.
+  1. Canonical deterministic JSON hashing (sorted-key compact JSON, RFC 8785-style —
+     not full JCS) over tool name, arguments, target resource, and ``base_state_hash``
+     (git blob SHA or order state hash) to prevent TOCTOU mutations.
   2. Single-use HMAC-SHA256 approval tokens verified and atomically consumed at
      the executing gateway boundary (never trusted from agent memory/flags).
   3. Cross-pod stateless pause/resume using durable SQL checkpoints: Pod A

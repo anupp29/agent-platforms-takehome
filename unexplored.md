@@ -1,7 +1,7 @@
 # Unpicked Scenarios Deep-Dive & Code Playbook (Senior ML / AI Systems Edition)
 
 > [!IMPORTANT]
-> **Purpose & Status:** Private interview reference covering every option **not** selected in Updates 2 & 3 (**`E2`, `E3`, `E4`, `E6`, `P1`, `D1`, `D2`, and `J3`**). Every codebase citation below was verified directly against `sample-autonomous-cloud-coding-agents-main` (**ABCA**) and `sample-agentic-platform@d94cc2fe` (**Agentic Platform**). Kept strictly out of git (uncommitted/unpublished) per your instructions.
+> **Purpose & Status:** Companion architecture playbook covering every option **not** selected in Updates 2 & 3 (**`E2`, `E3`, `E4`, `E6`, `P1`, `D1`, `D2`, and `J3`**). Every codebase citation below was verified directly against `sample-autonomous-cloud-coding-agents-main` (**ABCA**) and `sample-agentic-platform@d94cc2fe` (**Agentic Platform**). See [`SUMMARY.md`](./SUMMARY.md) for the complete chosen-path walkthrough.
 
 ---
 

@@ -25,6 +25,7 @@ Modern agent infrastructure splits into two distinct workloads that share govern
 | Deliverable | Coverage & Key Decision | Live Link / Source |
 |---|---|---|
 | **Complete Story (`SUMMARY.md`)** | Plain-English narrative, tradeoffs, defensibility & all 8 figures | [**Read `SUMMARY.md`**](./SUMMARY.md) |
+| **Unpicked Options (`unexplored.md`)** | Deep-dive audits & designs for `E2–E4`, `E6`, `P1`, `D1–D2`, and `J3` | [**Read `unexplored.md`**](./unexplored.md) |
 | **Interactive Web Portal** | Unified browser entry point with CI & verification ledger | [`anupp29.github.io/agent-platforms-takehome/`](https://anupp29.github.io/agent-platforms-takehome/) |
 | **Update 1 (`U1–U3`)** | End-to-end ABCA & Agentic Platform trace + Shared Control Plane design | [`update-1.html`](https://anupp29.github.io/agent-platforms-takehome/update-1.html) · [Chat Log](./chat_logs/Chat_Log_Update_1_Understanding_the_Platforms.md) |
 | **Update 2 (`E1 + E5 + P2`)** | DAG dependencies, digest-bound HITL safety, W3C OTEL tracing & stubbed replay | [`update-2.html`](https://anupp29.github.io/agent-platforms-takehome/update-2.html) · [`update2_code/`](./update2_code/README.md) · [Chat Log](./chat_logs/Chat_Log_Update_2_Extending_the_Platforms.md) |
@@ -134,6 +135,7 @@ python3 -m unittest discover -s j2_secure_billing_tool -v
 ├── .gitattributes              # Consistent LF line endings across Linux CI & Windows
 ├── .nojekyll                   # Serves static HTML reports directly on GitHub Pages
 ├── SUMMARY.md                  # Complete non-technical & architectural narrative + all 8 figures
+├── unexplored.md               # Deep-dive audits & designs for unpicked options (E2-E4, E6, P1, D1-D2, J3)
 ├── README.md                   # Executive overview, visual walkthrough, quick run & defensibility guide
 ├── assets/diagrams/            # Lossless-optimized PNG figures (u1..u3)
 ├── chat_logs/                  # Sanitized AI chat transcripts (U1–U3 splits + combined) & notes

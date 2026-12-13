@@ -450,27 +450,31 @@ tbody td:first-child { font-weight: 600; color: var(--ink); width: 20%; }
 }
 
 @media print {
-  @page { size: A4; margin: 11mm 9mm; background: var(--paper, #fff); }
+  @page { size: A4; margin: 10.5mm 9mm; background: var(--paper, #fff); }
   :root { --pad-x: 3mm; }
-  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 13px; line-height: 1.5; }
+  html, body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 12.6px; line-height: 1.46; }
   body { margin: 0 !important; padding: 0 var(--pad-x) !important; }
   * { overflow: visible !important; }
-  .sec-s { margin-top: 26px !important; padding-top: 16px !important; }
-  .sec-sub { margin-top: 18px !important; padding-top: 12px !important; }
-  table { display: table !important; width: 100% !important; font-size: 11.5px; }
+  .site-nav, .doc-pager, .zoom-hint, .zoom-modal { display: none !important; }
+  .toc { break-inside: avoid !important; }
+  .sec-s { margin-top: 20px !important; padding-top: 12px !important; }
+  .sec-sub { margin-top: 14px !important; padding-top: 9px !important; }
+  table { display: table !important; width: 100% !important; font-size: 11.3px; }
   thead { display: table-header-group; }
-  th, td { overflow-wrap: break-word; padding: 6px 10px 6px 0 !important; }
-  img { max-width: 100% !important; max-height: 145mm; height: auto; }
-  pre { font-size: 10.5px; padding: 10px 12px; }
-  pre, code, .file { white-space: pre-wrap !important; overflow-wrap: anywhere; }
-  tr, figure, blockquote, pre, .metric-strip, .lead-note, .audit-item { break-inside: avoid; }
+  th, td { overflow-wrap: break-word; padding: 5px 10px 5px 0 !important; }
+  tbody td { padding: 9px 12px 9px 0 !important; }
+  img { max-width: 100% !important; max-height: 142mm; height: auto; }
+  pre { font-size: 10.2px; padding: 9px 11px; margin-bottom: 10px; white-space: pre-wrap !important; overflow-wrap: break-word !important; }
+  code, .file { white-space: pre-wrap !important; overflow-wrap: break-word !important; word-break: normal !important; }
+  tr, figure, blockquote, pre, .goal-line, .metric-strip, .lead-note, .audit-item { break-inside: avoid; }
   h1, h2, h3, h4, .sec-kicker, .code-label, .code-head, .band-intro { break-after: avoid; break-inside: avoid; }
-  .audit-band { margin-top: 20px !important; padding: 20px var(--pad-x) 24px !important; }
-  .audit-band .band-intro { margin-bottom: 12px !important; font-size: 12.5px !important; }
-  .audit-grid { gap: 14px 20px !important; }
-  .audit-item { padding-top: 10px !important; }
-  .audit-item h3 { font-size: 13px !important; margin-bottom: 4px !important; }
-  .audit-item p { font-size: 11.8px !important; line-height: 1.42 !important; }
+  .audit-band { break-inside: auto !important; page-break-inside: auto !important; margin-top: 14px !important; padding: 12px var(--pad-x) 14px !important; }
+  .audit-band .sec-kicker, .audit-band h2, .audit-band .band-intro { break-after: avoid !important; page-break-after: avoid !important; }
+  .audit-band .band-intro { margin-bottom: 8px !important; font-size: 12px !important; }
+  .audit-grid { display: block !important; }
+  .audit-item { padding-top: 7px !important; margin-bottom: 7px !important; }
+  .audit-item h3 { font-size: 12.6px !important; margin-bottom: 3px !important; }
+  .audit-item p { font-size: 11.3px !important; line-height: 1.38 !important; max-width: none !important; }
   p { orphans: 3; widows: 3; }
 }
 
@@ -964,7 +968,7 @@ if not origin_ref_exists and strict_base_ref:   # missing and NOT merged
 
     <div class="sec-sub">
       <h3>3. Stored State &amp; Pause/Resume API Shapes</h3>
-      <pre><code>// Unified Approval Record (Postgres `approvals` / DynamoDB `TaskApprovalsTable`) + Checkpoint
+      <pre><code>// Unified Approval Record (Postgres approvals / DynamoDB TaskApprovalsTable) + Checkpoint
 {
   "approval_id": "01JREQ_8841", "workload_type": "chat | coding_sandbox", "session_or_task_id": "sess_99",
   "requester_user_id": "usr_alice", "approver_role_required": "finance_ops | repo_maintainer",
